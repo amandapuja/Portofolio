@@ -462,3 +462,45 @@ body:has(dialog[open]){overflow:hidden}
  .history .work article{padding-left:48px}
  .roles li:before,.roles li:not(:last-child):after{left:calc(var(--axis) - 48px)}
 }
+
+/* Independent Education and Experience timelines */
+.history>div:first-child{position:static}
+.history .timeline{counter-reset:item;position:relative}
+.history .work .timeline{
+ max-height:clamp(300px,52svh,460px);overflow:auto;
+ scrollbar-width:none;border-bottom:1px dashed #ffffff30;
+}
+.timeline::-webkit-scrollbar{display:none}
+.timeline:focus-visible{outline:1px solid #8fc4ff;outline-offset:4px}
+.history .timeline article,.history .timeline article:not(.current){
+ opacity:1!important;transform:none;padding:16px 0 18px 62px;min-height:118px;
+}
+.history .work .timeline article{padding-left:112px;border:0}
+.history .timeline .mark{left:56px;top:14px}
+.history .timeline article:before{
+ display:block;left:10px;top:16px;width:34px;height:34px;line-height:32px;
+ color:#879098;background:#11171c;border:1px solid #ffffff26;font-size:13px;
+ transition:background .3s,color .3s,box-shadow .3s,transform .3s;
+}
+.history .timeline article.current:before{
+ background:white;color:#10171c;box-shadow:0 0 12px #ffffff80;transform:scale(1.06)
+}
+.history .timeline article:not(:last-child):after{
+ display:block;left:27px;top:50px;bottom:-16px;border-left:1px solid #ffffff38
+}
+.history .timeline article>*{transition:opacity .32s ease}
+.history .timeline article:not(.current)>*{opacity:.43}
+.history .timeline .roles li:before,.history .timeline .roles li:not(:last-child):after{left:-35px}
+@media(max-width:760px){
+ .history .timeline article{padding-left:52px}
+ .history .work .timeline article{padding-left:94px}
+ .history .timeline .mark{left:49px}
+ .history .timeline .roles li:before,.history .timeline .roles li:not(:last-child):after{left:-27px}
+}
+@media(prefers-reduced-motion:reduce){
+ .history .timeline article>*,.history .timeline article:before{transition:none}
+}
+@media print{
+ .history .work .timeline{max-height:none;overflow:visible}
+ .history .timeline article:not(.current)>*{opacity:1}
+}

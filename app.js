@@ -320,7 +320,47 @@ nav.onpointerleave=()=>follow($('nav .active')||links[0]);
 const clamp=v=>Math.min(1,Math.max(0,v));
 function progress(el){return clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-innerHeight))}
 const home=$('#home'),trees=$('.trees'),title=$('h1'),zoom=$('.zoom'),zoomText=$('.zoom b');
-const timelines=[...document.querySelectorAll('.history>div')].map(el=>[...el.querySelectorAll('article')]);
+// Each history column keeps its own highlighted entry.
+for(const column of document.querySelectorAll('.history>div')){
+ const rows=[...column.querySelectorAll('article')];
+ const scrollable=column.classList.contains('work');
+ const list=document.createElement('div');
+ list.className='timeline';
+ if(scrollable){
+  list.tabIndex=0;
+  list.setAttribute('role','region');
+  list.setAttribute('aria-label','Experience');
+ }
+ column.append(list);
+ list.append(...rows);
+ let first=rows[0], active;
+ function highlight(row){
+  if(active===row)return;
+  active?.classList.remove('current');
+  active=row;
+  active.classList.add('current');
+ }
+ highlight(first);
+ for(const row of rows){
+  row.addEventListener('pointerenter',()=>highlight(row));
+  row.addEventListener('pointerdown',()=>highlight(row));
+  row.addEventListener('focusin',()=>highlight(row));
+ }
+ list.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')highlight(first)});
+ if(scrollable){
+  let pending=false;
+  list.addEventListener('scroll',()=>{
+   if(pending)return;
+   pending=true;
+   requestAnimationFrame(()=>{
+    pending=false;
+    const top=list.getBoundingClientRect().top;
+    first=rows.find(row=>row.getBoundingClientRect().bottom>top+row.offsetHeight*.5)||rows.at(-1);
+    highlight(list.querySelector('article:focus-within')||first);
+   });
+  },{passive:true});
+ }
+}
 function ease(t){const x=clamp(t);return x*x*(3-2*x)}
 let frame;
 function paint(){
@@ -344,11 +384,6 @@ function paint(){
  sections[2].style.setProperty('--gallery-enter',reduced.matches?1:ease((z-.75)/.19));
  const tone=Math.round(blend*1000)/1000;
  document.body.style.setProperty('--dawn',tone);
- for(const rows of timelines){
-  const distances=rows.map(el=>Math.abs(el.getBoundingClientRect().top-vh*.42));
-  const current=distances.indexOf(Math.min(...distances));
-  rows.forEach((row,i)=>row.classList.toggle('current',i===current));
- }
  const bounds=collage.getBoundingClientRect();
  const travel=clamp((vh*.24-bounds.top)/(bounds.height-vh*.47));
  if(bounds.top<vh&&bounds.bottom>0){
