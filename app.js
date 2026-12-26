@@ -262,33 +262,64 @@ const appear=new IntersectionObserver(entries=>{
  }
 },{threshold:.14});
 document.querySelectorAll('h2,.hello,.summary,.history>div,form,#contact .bio>div').forEach(el=>appear.observe(el));
-// Screen coordinates at the middle of the camera move, then entry and exit times.
-const photos=[
- [projects[1],78,54,23,4,.01,.56],
- [projects[0],23,70,23,-5,.00,.63],
- [projects[2],50,26,21,7,.04,.69],
- [projects[3],26,36,19,9,.11,.76],
- [projects[4],60,77,19,-8,.12,.82],
- [projects[5],72,31,17,-5,.21,.90],
- [projects[6],43,55,17,5,.27,.99]
+const moments=[
+ 'Juara 1 explorAction',
+ 'Workfolio · Smart Career Solution Award',
+ 'Presentasi tim di FKIP',
+ 'Di depan mural',
+ 'Harapan II · SENO Hackathon',
+ 'Bersama tim IoT',
+ 'Presentasi AQUA-LOCK AI',
+ 'Juara 1 · Itenas Digital Transformations Competition',
+ 'Selepas SENO Hackathon di ITS',
+ 'Panggung SENO Hackathon 2026',
+ 'Diskusi tim saat kompetisi',
+ 'Latihan pseudocode di kelas',
+ 'Pameran proyek IoT',
+ 'Bersama SRE Universitas Telkom',
+ 'Kegiatan daur ulang SRE',
+ 'Di laboratorium',
+ 'IEEE EduMovement di SMA Telkom Bandung',
+ 'Di balik panggung TEDx',
+ 'Foto bersama tim TEDx'
 ];
-const collage=$('.collage'), depthLayer=$('.depth');
-const tiles=photos.map(([source,x,y,w,r],i)=>{
- const tile=document.createElement('div');
- tile.className='photo';
- tile.style.setProperty('--w',w+'%');
- tile.style.zIndex=photos.length-i;
- if(typeof source==='string'){
-  const img=new Image();img.loading='lazy';img.alt='';img.src=source;
-  tile.append(img);
- }else{
-  tile.innerHTML=artwork(source,0);
-  if(source.file)tile.querySelector('.paper').dataset.file=source.file;
+const photoURL=i=>'moments/'+(i+1)+'.webp';
+const collage=$('.collage'),depthLayer=$('.depth');
+function album(i){
+ openDetail('<div class="viewer"><img><div><button aria-label="Foto sebelumnya">‹</button><span aria-live="polite"></span><button aria-label="Foto berikutnya">›</button></div></div>');
+ const view=$('.viewer'),image=view.querySelector('img');
+ function show(step){
+  i=(i+step+moments.length)%moments.length;
+  image.alt=moments[i];image.src=photoURL(i);
+  view.querySelector('span').textContent=(i+1)+' / '+moments.length+' · '+moments[i];
  }
+ view.querySelector('button').onclick=()=>show(-1);
+ view.querySelector('button:last-child').onclick=()=>show(1);
+ modal.onkeydown=e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(e.key==='ArrowRight'?1:-1)}
+ };
+ let startX;
+ view.ontouchstart=e=>startX=e.touches[0].clientX;
+ view.ontouchend=e=>{
+  const dx=e.changedTouches[0].clientX-startX;
+  if(Math.abs(dx)>50)show(-Math.sign(dx));
+ };
+ show(0);
+}
+modal.addEventListener('close',()=>modal.onkeydown=null);
+$('#album').onclick=()=>album(0);
+const tiles=moments.map((title,i)=>{
+ const tile=document.createElement('button'),img=new Image();
+ tile.className='photo';tile.tabIndex=-1;
+ img.loading='lazy';img.alt=title;img.src=photoURL(i);
+ img.style.objectPosition='center '+({1:65,7:65,12:77,13:79,14:73,17:62}[i]||50)+'%';
+ if([2,4,10,12,13,14,15,16,18].includes(i))tile.classList.add('wide');
+ tile.append(img);tile.onclick=()=>album(i);
  depthLayer.append(tile);
  return tile;
 });
-loadNearby.observe(collage);
+const desktopSlots=[[-31,-20,-7],[1,30,4],[31,-19,6],[-31,24,5],[0,-25,-3],[31,24,-6]];
+const mobileSlots=[[-23,-24,-7],[24,28,6],[32,-1,4],[-25,27,5],[23,-25,6],[-32,0,-5]];
 const nav=$('nav'),sprite=$('.sprite'),links=[...nav.querySelectorAll('a')];
 const sections=links.map(a=>$(a.hash));
 function follow(a){sprite.style.transform='translateX('+(a.offsetLeft+(a.offsetWidth-sprite.offsetWidth)/2)+'px)'}
@@ -326,23 +357,23 @@ function paint(){
   const current=distances.indexOf(Math.min(...distances));
   rows.forEach((row,i)=>row.classList.toggle('current',i===current));
  }
- // A reversible perspective push. Near cards pass the camera first.
+ // Each frame recedes independently before its slot is reused.
  const bounds=collage.getBoundingClientRect();
- const narrow=innerWidth<760;
- const travel=reduced.matches ? .43 : clamp((vh*.63-bounds.top)/(bounds.height-vh*.29));
- if(bounds.top<vh*1.15&&bounds.bottom>-vh*.15){
+ const slots=innerWidth<760?mobileSlots:desktopSlots;
+ const travel=reduced.matches?0:clamp(-bounds.top/Math.max(1,bounds.height-vh))*17;
+ if(bounds.top<vh*1.2&&bounds.bottom>-vh*.2){
   tiles.forEach((tile,i)=>{
-   const [,x,y,w,r,entry,exit]=photos[i];
-   const enter=ease((travel-entry)/.14);
-   const pass=clamp((travel-.43)/(exit-.43));
-   const fade=ease((travel-exit+.105)/.105);
-   const approach=clamp((travel-entry)/(.43-entry));
-   const zoom=.42+.58*approach+1.18*pass*pass;
-   const dx=(x-50)*(narrow?1.17:1);
-   const dy=(y-50)*(narrow?1.4:1);
-   const spread=.48+.52*approach+1.36*pass*pass;
-   tile.style.transform='translate(-50%,-50%) translate('+dx*spread+'vw,'+dy*spread+'svh) scale('+zoom+') rotate('+r+'deg)';
-   tile.style.opacity=enter*(1-fade);
+   const age=travel-i+3.45;
+   const fade=i>=13?0:ease((age-3.6)/1.75);
+   const enter=i<6?1:ease((age+1)/1.5);
+   const opacity=enter*(1-fade);
+   tile.style.visibility=opacity>.001?'visible':'hidden';
+   if(!opacity)return;
+   const [x,y,r]=slots[i%6];
+   const retreat=.28*fade;
+   tile.style.opacity=opacity;
+   tile.style.pointerEvents=opacity>.45?'auto':'none';
+   tile.style.transform='translate(-50%,-50%) translate('+x*(1-retreat)+'vw,'+y*(1-retreat)+'svh) scale('+(.76+enter*.24-fade*.68)+') rotate('+r*(1-fade)+'deg)';
   });
  }
  const contactTop=sections[3].getBoundingClientRect().top;

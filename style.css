@@ -386,3 +386,29 @@ body{background-color:color-mix(in srgb,#030913,#fafafa calc(var(--dawn,0)*100%)
 .visit:hover{text-decoration:underline}
 @media(max-width:760px){.lanyard{padding-top:92px}.lanyard svg{height:92px}.badge{width:min(240px,90%)}}
 @media(prefers-reduced-motion:reduce){.flipper,.tilt,.front img{transition:none}}
+
+.collage{height:460svh}
+.album-title{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:2}
+.album-title h3{margin:0 0 12px;line-height:1.05;font-size:clamp(26px,3.7vw,62px);letter-spacing:-.065em}
+#album{font-size:14px;padding:9px 17px}
+.depth .photo{background:none;padding:0;width:min(19vw,25svh);transition:none;visibility:hidden;border-radius:12px}
+.depth .wide{width:min(26vw,40svh)}
+.depth .photo img:not(.project-source){aspect-ratio:4/5;transition:scale .25s}
+.depth .wide img:not(.project-source){aspect-ratio:1.55}
+.depth .photo:hover{filter:none}
+.depth .photo:hover img{scale:1.045}
+dialog:has(.viewer){background:#08101dee;color:white;width:min(1050px,96vw);padding:54px 14px 14px}
+body:has(dialog[open]){overflow:hidden}
+#detail .viewer img{display:block;width:100%;height:68svh;max-height:68svh;object-fit:contain}
+.viewer>div{display:flex;justify-content:space-between;align-items:center;text-align:center;font-size:14px;gap:10px;margin-top:12px}
+#detail .viewer button{flex:none;padding:0;width:44px;height:44px;font-size:24px;margin:0}
+@media(max-width:759px){
+ .album-title{top:50%;width:35%}
+ .album-title h3{font-size:clamp(19px,6vw,32px)}
+ #album{font-size:12px;padding:8px 10px}
+ .depth .photo{width:min(34vw,16svh)}
+ .depth .wide{width:min(42vw,24svh)}
+ .depth .photo:nth-child(6n+4),.depth .photo:nth-child(6n+7){width:min(25vw,15svh)}
+ .viewer>div{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.collage{height:100svh}.depth .photo img{transition:none}}
