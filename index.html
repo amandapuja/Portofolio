@@ -10,7 +10,7 @@
 </head>
 <body>
 <nav aria-label="Menu utama"><a href="#home">Home</a><a href="#about">About</a><i class="sprite" aria-hidden="true"><b></b></i><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a></nav>
-<main>
+<canvas id="rings" aria-hidden="true"></canvas><main>
 <div id="home">
 <header>
 <div class="summit"></div>
@@ -21,31 +21,48 @@
 <section id="about"><div class="wrap">
 <h2>About Me</h2>
 <div class="bio">
-<div class="hello"><h3><span>Hi, I'm</span><br>Amanda Puja<br>Nur Aini</h3><button id="cv">▤ &nbsp; View CV</button></div>
-<button class="portrait" aria-label="Lihat foto Amanda"><img src="amanda.webp" alt="Amanda Puja Nur Aini mengenakan almamater Universitas Telkom"><i aria-hidden="true">✦</i></button>
-<div class="summary"><p>Aku mahasiswa Teknologi Informasi di Universitas Telkom. Aku mendalami keamanan siber, jaringan komputer, dan administrasi Linux. Di sela kuliah, aku mengembangkan aplikasi web dan perangkat IoT.</p><a class="btn" href="#portfolio">‹ › &nbsp; View Projects</a></div></div>
+<div class="hello"><h3><span>Hi, I'm</span><br>Amanda Puja<br>Nur Aini</h3><a class="btn" id="cv" href="cv-amanda.pdf" target="_blank" rel="noopener">▤ &nbsp; View CV ↗</a></div>
+<div class="lanyard">
+<svg viewBox="0 0 300 140" aria-hidden="true"><path class="cord"/><path class="seam"/></svg>
+<button class="badge" aria-label="Tarik dan lepas ID card Amanda, atau tekan Enter untuk membuka foto">
+<span class="slot"></span><span class="badge-head">TELKOM UNIVERSITY <b>IT</b></span>
+<img src="amanda.webp" draggable="false" alt="Amanda Puja Nur Aini">
+<strong>Amanda Puja Nur Aini</strong><small>TEKNOLOGI INFORMASI</small>
+<span class="barcode"></span></button>
+</div>
+<div class="summary"><p>Aku kuliah Teknologi Informasi di Universitas Telkom. Aku mengerjakan pemrograman jaringan sensor nirkabel di CoE, mendampingi praktikum di Lab IoT, dan membantu mengajar dua mata kuliah. Aku ingin berkarier di bidang keamanan siber.</p><a class="btn" href="#portfolio">‹ › &nbsp; View Projects</a></div></div>
 <div class="history">
 <div><h3>Education</h3>
-<article><b>Universitas Telkom</b><p>S1 Teknologi Informasi · Bandung</p></article>
-<article><b>SMK Negeri 2 Surabaya</b><p>Teknik Komputer dan Jaringan · Lulus 2025</p></article>
+<article><b>Universitas Telkom</b><p>S1 Teknologi Informasi · Bandung · 2025 – sekarang</p></article>
+<article><b>SMK Negeri 2 Surabaya</b><p>Teknik Komputer dan Jaringan · 2022 – 2025</p></article>
 </div>
-<div><h3>Experience</h3>
-<article><b>IDN Networker</b><p>Bootcamp Cyber Security · Mei – Agu 2025</p></article>
-<article><b>D~NET Surabaya</b><p>System Administrator Intern · Sep 2024 – Feb 2025</p></article>
-<article><b>Robotic Community School</b><p>Software Development · 2024 – 2025</p></article>
-<article><b>OSIS SMKN 2 Surabaya</b><p>Koordinator Teknologi Informasi · 2022 – 2025</p></article>
+<div class="work"><h3>Experience</h3>
+<article><div class="mark">Tel-U<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=btp.telkomuniversity.ac.id&amp;sz=128" alt=""></div><b><a href="https://btp.telkomuniversity.ac.id/" target="_blank" rel="noopener">CoE Advanced ICT Infrastructure and Services</a></b><p>Magang Pemrograman Wireless Sensor Network</p><time>Okt 2026 – sekarang</time></article>
+<article><div class="mark">FEB<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=telkomuniversity.ac.id&amp;sz=128" alt=""></div><b><a href="https://telkomuniversity.ac.id/" target="_blank" rel="noopener">Universitas Telkom · FEB</a></b><p>Teaching Assistant · Personal Development</p><time>Sep 2026 – sekarang</time></article>
+<article><div class="mark">FIT<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=telkomuniversity.ac.id&amp;sz=128" alt=""></div><b><a href="https://telkomuniversity.ac.id/" target="_blank" rel="noopener">Universitas Telkom · FIT</a></b><p>Teaching Assistant · Algoritma dan Pemrograman</p><time>Sep 2026 – sekarang</time></article>
+<article><div class="mark">IoT<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=telkomuniversity.ac.id&amp;sz=128" alt=""></div><b><a href="https://telkomuniversity.ac.id/" target="_blank" rel="noopener">IoT Laboratory Telkom University</a></b><p>Wakil Koordinator I Asisten Laboratorium</p><time>Jun 2026 – sekarang</time></article>
+<article><div class="mark">IEEE<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=ieee.org&amp;sz=128" alt=""></div><b><a href="https://ieee.org/" target="_blank" rel="noopener">IEEE Telkom University Student Branch</a></b><p>IT Staff · Front End dan UI/UX</p><time>Feb 2026 – sekarang</time></article>
+<article><div class="mark">SRE<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=sretelu.com&amp;sz=128" alt=""></div><b><a href="https://sretelu.com/" target="_blank" rel="noopener">SRE Telkom University</a></b><p>Staf Pengembangan · Riset energi terbarukan</p><time>Jan 2026 – sekarang</time></article>
+<article><div class="mark">TEDx<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=tedxtelkomuniversity.com&amp;sz=128" alt=""></div><b><a href="https://tedxtelkomuniversity.com/" target="_blank" rel="noopener">TEDxTelkom University</a></b><p>Website Division Staff · Media and Exposure</p><time>Nov 2025 – Okt 2026</time></article>
+<article><div class="mark">WTS<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=wtsnetwork.org&amp;sz=128" alt=""></div><b><a href="https://wtsnetwork.org/" target="_blank" rel="noopener">Wo-Men In Tech Security</a></b><p>Anggota Divisi Teknis</p><time>Nov 2025 – Agu 2026</time></article>
+<article><div class="mark">IoT<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=telkomuniversity.ac.id&amp;sz=128" alt=""></div><b><a href="https://telkomuniversity.ac.id/" target="_blank" rel="noopener">IoT Laboratory Telkom University</a></b><p>Kelompok Studi NodeMCU · Pertanian cerdas</p><time>Nov 2025 – Mei 2026</time></article>
+<article><div class="mark">SEC<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=seculab-telu.cloud&amp;sz=128" alt=""></div><b><a href="https://seculab-telu.cloud/" target="_blank" rel="noopener">Security Laboratory (SECULAB)</a></b><p>Kelompok Studi Cyber Security</p><time>Nov – Des 2025</time></article>
+<article><div class="mark">IDN<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=idn.id&amp;sz=128" alt=""></div><b><a href="https://idn.id/" target="_blank" rel="noopener">ID-Networkers</a></b><p>Bootcamp Cyber Security</p><time>Mei – Jul 2025</time></article>
+<article><div class="mark">D~NET<img loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=dnetprovider.id&amp;sz=128" alt=""></div><b><a href="https://dnetprovider.id/" target="_blank" rel="noopener">D~NET Surabaya</a></b><p>Magang System Administrator · Infrastruktur TI</p><time>Sep 2024 – Feb 2025</time></article>
+<article><div class="mark">RCS</div><b>Robotic Community School</b><p>Software Development</p><time>2024 – 2025</time></article>
+<article><div class="mark">OSIS</div><b>OSIS SMKN 2 Surabaya</b><p>Koordinator Teknologi Informasi</p><time>2022 – 2025</time></article>
 </div></div><div class="folders"></div>
 </div></section>
 <div class="zoom"><div><b>PORTOFOLIO</b></div></div>
 <section id="portfolio"><h2>Portofolio</h2>
 <div id="tabs" aria-label="Kategori"></div>
 <div class="slider"><button id="prev" aria-label="Sebelumnya">‹</button><div id="track"></div><button id="next" aria-label="Berikutnya">›</button></div>
-<div id="count"></div><a class="btn pdf" href="sertifikasi.pdf" target="_blank" rel="noopener">Portofolio Sertifikasi · PDF ↗</a>
+<div id="count"></div><a class="btn pdf" href="sertifikasi.pdf" target="_blank" rel="noopener">Portofolio Sertifikasi · PDF ↗</a> <a class="btn pdf" href="prestasi.pdf" target="_blank" rel="noopener">Prestasi · PDF ↗</a>
 </section>
-<div class="collage" aria-hidden="true"></div><section id="contact"><div class="wrap"><h2>Hubungi Saya</h2>
+<div class="collage" aria-hidden="true"><div class="depth"></div></div><section id="contact"><div class="wrap"><h2>Hubungi Saya</h2>
 <div class="bio"><div><h3>Find Me</h3><a href="https://www.linkedin.com/in/amanda-puja">LinkedIn · Amanda Puja ↗</a><a href="https://github.com/amandapuja">GitHub · @amandapuja ↗</a><a href="mailto:azxmand1506@gmail.com">azxmand1506@gmail.com ↗</a><img src="museum.webp" alt="Amanda di museum" loading="lazy"></div>
 <form><h3>Tulis Pesan</h3><label>Nama<input placeholder="Masukkan nama kamu" name="sender" required maxlength="80"></label><label>Pesan<textarea placeholder="Tulis pesan kamu di sini..." name="message" required maxlength="1200" rows="4"></textarea></label><button>Buka aplikasi email ↗</button></form></div>
 </div></section></main>
 <footer>© 2026 Amanda Puja Nur Aini. All Rights Reserved.</footer>
 <dialog aria-label="Detail portofolio"><button id="close" aria-label="Tutup">×</button><div id="detail"></div></dialog>
-</body></html>
+<script defer src="motion.js"></script></body></html>

@@ -57,9 +57,10 @@ const symbols=[
 let group='Projects',start=0;
 const modal=$('dialog');
 function artwork(item,i){
- if(item.file?.startsWith('cert')){
-  const page=Number(item.file.slice(4))+1;
-  if(navigator.pdfViewerEnabled && innerWidth>760)return '<span class="paper"><object tabindex="-1" type="application/pdf" aria-label="'+item.title+'" data="sertifikasi.pdf#page='+page+'&toolbar=0&navpanes=0&view=Fit">'+item.title+'</object></span>';
+ if(item.file){
+  const pdf=item.file.startsWith('cert')?'sertifikasi.pdf':'prestasi.pdf';
+  const page=Number(item.file.match(/\d+/)[0])+1;
+  if(navigator.pdfViewerEnabled && innerWidth>760)return '<span class="paper"><object tabindex="-1" type="application/pdf" aria-label="'+item.title+'" data="'+pdf+'#page='+page+'&toolbar=0&navpanes=0&view=Fit">'+item.title+'</object></span>';
   return '<div class="art" style="--accent:'+palette[i%6]+'"><em>'+item.desc.split(' · ')[0]+'</em>'+item.title+'</div>';
  }
  if(item.repo)return '<img class="repo" alt="'+item.title+' · '+item.label+'" src="https://opengraph.githubassets.com/portfolio/amandapuja/'+item.repo+'">';
@@ -93,8 +94,15 @@ function render(step=0){
   card.style.order=offset;
   card.className='card';
   if(offset<0||offset>(mobile?0:1))card.tabIndex=-1;
-  card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>'+(item.file?.startsWith('cert')?'Lihat sertifikat':'View Details')+' ↗</strong>';
-  card.onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':'')+(item.file?.startsWith('cert')?'<a href="sertifikasi.pdf#page='+(Number(item.file.slice(4))+1)+'" target="_blank" rel="noopener">Lihat sertifikat asli ↗</a>':'')+(item.code?'<a href="https://www.dicoding.com/certificates/'+item.code+'" target="_blank" rel="noopener">Verifikasi di Dicoding ↗</a>':''));
+  card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>'+(item.file?'View PDF':'View Details')+' ↗</strong>';
+  card.onclick=()=>{
+    if(item.file){
+      const file=item.file.startsWith('cert')?'sertifikasi.pdf':'prestasi.pdf';
+      window.open(file+'#page='+(Number(item.file.match(/\d+/)[0])+1),'_blank','noopener');
+      return;
+    }
+    openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':'')+(item.file?.startsWith('cert')?'<a href="sertifikasi.pdf#page='+(Number(item.file.match(/\d+/)[0])+1)+'" target="_blank" rel="noopener">Lihat sertifikat asli ↗</a>':'')+(item.code?'<a href="https://www.dicoding.com/certificates/'+item.code+'" target="_blank" rel="noopener">Verifikasi di Dicoding ↗</a>':''));
+  };
   track.append(card);
  }
  for(const c of [...track.children])if(!keep.has(c.dataset.key))c.remove();
@@ -128,10 +136,6 @@ render();
 modal.onclose=()=>$('#detail').replaceChildren();
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-$('#cv').onclick=()=>{
- openDetail('<h3>Amanda Puja Nur Aini</h3>azxmand1506@gmail.com · linkedin.com/in/amanda-puja<p>Mahasiswa Teknologi Informasi dengan pengalaman administrasi server Linux, pengembangan API dan keamanan jaringan.</p>'+$('.history').innerHTML.replaceAll('reveal','')+'<h3>Skills</h3>Linux, MikroTik, Nginx, Apache, Flask, Python, Laravel, JavaScript, Flutter, Wireshark, Arduino<h3>Selected Awards</h3>'+[1,5,8,12].map(i=>awards[i].title+' · '+awards[i].desc).join('<br>')+'<br><button>Cetak / Simpan PDF</button>');
- $('#detail button').onclick=()=>window.print();
-};
 $('form').onsubmit=e=>{
  e.preventDefault();
  const data=new FormData(e.target);
@@ -144,7 +148,7 @@ document.addEventListener('error',e=>{
   if(item)e.target.outerHTML=artwork({...item,repo:null},projects.indexOf(item));
  }
 },true);
-$('.portrait').onclick=()=>openDetail('<img src="amanda.webp" alt="Amanda Puja Nur Aini">');
+
 for(let i=0;i<31;i++){
  const star=document.createElement('i');
  star.style.cssText='--x:'+Math.random()*100+'%;--y:'+Math.random()*38+'%;animation-delay:-'+Math.random()*6+'s';
@@ -168,7 +172,7 @@ for(const [src,x,y,w,r] of photos){
  const img=new Image();
  img.loading='lazy';img.alt='';img.src=src;
  img.style.cssText='--left:'+x+'%;--top:'+y+'%;--w:'+w+'%;--r:'+r+'deg';
- collage.append(img);
+ $('.depth').append(img);
 }
 const nav=$('nav'),sprite=$('.sprite'),links=[...nav.querySelectorAll('a')];
 const sections=links.map(a=>$(a.hash));
@@ -202,10 +206,17 @@ function paint(){
   const current=distances.indexOf(Math.min(...distances));
   rows.forEach((row,i)=>row.classList.toggle('current',i===current));
  }
- const delta=(collage.getBoundingClientRect().top+collage.offsetHeight/2-vh/2)/vh;
- for(const [i,img] of [...collage.children].entries()){
-  img.style.translate=reduced.matches?'none':'0 '+delta*(i%2?140:-140)+'px';
- }
+ const travel=progress(collage);
+ const amount=reduced.matches?0:travel;
+ [...$('.depth').children].forEach((img,i)=>{
+   const depth=Math.pow(amount,1.35)*(1.08+i*.045);
+   const x=(photos[i][1]-50),y=photos[i][2]-50;
+   const k=1/(1+depth*3.5);
+   img.style.left=50+x*k+'%';
+   img.style.top=50+y*k+'%';
+   img.style.transform='translate(-50%,-50%) scale('+k+') rotate('+photos[i][4]*k+'deg)';
+   img.style.opacity=1-clamp((depth-.56)/.52);
+ });
 }
 function requestPaint(){if(!frame)frame=requestAnimationFrame(paint)}
 addEventListener('scroll',requestPaint,{passive:true});
