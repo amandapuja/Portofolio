@@ -78,7 +78,7 @@ header{height:100svh;position:sticky;top:0;overflow:hidden;isolation:isolate}
 .trees{background:url(trees.webp) center/100% 100%;filter:brightness(.56);will-change:transform}
 header:after{content:"";background:linear-gradient(transparent 72%,#030913c4 97%,#030913)}
 h1{position:absolute;width:100%;top:22%;text-align:center;font-size:min(7.1vw,16svh);font-weight:900;line-height:1.04;letter-spacing:-.04em;opacity:0}
-.hiker{position:absolute;width:auto;height:114%;left:50%;bottom:0;transform:translateX(-50%);filter:brightness(.85) saturate(.72);clip-path:polygon(40.45% 100.00%,38.87% 91.80%,41.90% 89.92%,38.74% 88.64%,39.66% 87.35%,39.92% 79.84%,36.63% 79.94%,33.60% 79.45%,30.96% 77.87%,30.43% 74.11%,32.67% 69.66%,34.65% 66.30%,37.15% 63.44%,39.13% 61.17%,41.63% 59.58%,41.77% 55.63%,40.45% 54.55%,40.26% 53.46%,38.87% 51.38%,38.87% 48.91%,39.66% 47.33%,41.63% 45.95%,43.74% 45.16%,45.85% 44.76%,48.35% 44.57%,50.46% 44.96%,52.31% 46.15%,53.36% 47.43%,53.89% 48.91%,55.73% 51.19%,57.37% 53.75%,59.61% 57.31%,62.06% 59.78%,61.40% 63.64%,62.85% 65.71%,64.69% 69.57%,65.61% 73.91%,64.56% 75.69%,60.87% 78.26%,61.79% 82.51%,62.58% 86.07%,60.87% 88.14%,59.42% 88.93%,60.74% 100.00%)}
+.hiker{position:absolute;width:auto;height:114%;left:50%;bottom:0;transform:translateX(-50%);filter:brightness(.85) saturate(.72);clip-path:polygon(40.45% 100.00%,38.87% 91.80%,41.90% 89.92%,38.74% 88.64%,39.66% 87.35%,39.92% 79.84%,36.63% 79.94%,33.60% 79.45%,30.96% 77.87%,30.43% 74.11%,32.67% 69.66%,34.65% 66.30%,37.15% 63.44%,39.13% 61.17%,41.63% 59.58%,41.77% 55.63%,41.05% 54.55%,40.65% 53.46%,38.87% 51.38%,38.87% 48.91%,39.66% 47.33%,41.63% 45.95%,43.74% 45.16%,45.85% 44.76%,48.35% 44.57%,50.46% 44.96%,51.90% 46.35%,52.78% 47.43%,53.69% 48.91%,55.73% 51.19%,57.37% 53.75%,59.61% 57.31%,62.06% 59.78%,61.40% 63.64%,62.85% 65.71%,64.69% 69.57%,65.61% 73.91%,64.56% 75.69%,60.87% 78.26%,61.79% 82.51%,62.58% 86.07%,60.87% 88.14%,59.42% 88.93%,60.74% 100.00%)}
 header i{position:absolute;top:var(--y);left:var(--x);width:2px;height:2px;background:white;border-radius:50%;animation:twinkle 4s infinite alternate}
 @keyframes twinkle{from{opacity:.1}to{opacity:.75;translate:0 -8px}}
 #about{background-image:linear-gradient(#030913,transparent 9%,transparent 82%,#030913),url(contour.svg);padding-bottom:0}
@@ -105,15 +105,14 @@ h2{font-size:clamp(36px,4.1vw,70px);margin-bottom:48px}
 .folders{gap:4%;padding:16vh 0 23vh;perspective:1000px}
 .folders button{position:relative;background:linear-gradient(#393e46,#151a22 65%);width:29%;aspect-ratio:1.5;border-radius:15px;isolation:isolate;box-shadow:inset 0 1px 1px #fff4;transform-style:preserve-3d}
 .folders button:before{content:"";position:absolute;right:0;bottom:93%;width:55%;height:20%;background:#373c44;border-radius:14px 14px 0 0;transform:skewX(-25deg);z-index:-1}
-.folders button i{position:absolute;inset:12% 8% 0;border-radius:10px;background:var(--pic) center top/cover,#eee;transition:transform .55s cubic-bezier(.21,.82,.32,1.2);transform:translateY(calc(var(--n)*4%)) rotate(calc(var(--n)*3deg))}
+.folders button i{position:absolute;inset:12% 8% 0;border-radius:10px;background:#fff;transition:transform .55s cubic-bezier(.21,.82,.32,1.2);transform:translateY(calc(var(--n)*4%)) rotate(calc(var(--n)*3deg))}
 .folders button:is(:hover,:focus-visible) i{transform:translate(calc(var(--n)*16%),calc(-65% + var(--n)*10%)) rotate(calc(var(--n)*12deg))}
 .folders strong{position:absolute;inset:26% 0 0;box-shadow:inset 0 1px 1px #fffa;background:linear-gradient(#2a303880,#11151be8 60%,#080b10);backdrop-filter:blur(3px);border:1px solid #fff2;border-radius:14px;display:flex;flex-direction:column;align-items:start;justify-content:end;padding:9%;font-size:clamp(11px,1vw,18px);line-height:1.25}
 .folders strong:after{content:'•••';position:absolute;right:8%;bottom:17%;padding:5%;border-radius:10px;background:#fff2}
 .folders b{font-size:1.7em}
 .zoom{height:205svh}
-.zoom div{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:hidden;background:#030913 url(contour.svg)}
+.zoom div{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:hidden;background:transparent}
 .zoom b{font:900 10.4vw Verdana,Arial,sans-serif;color:#fafafa;letter-spacing:-.055em;will-change:transform}
-.zoom div:after{content:"";position:absolute;inset:0;background:#fafafa;opacity:var(--wash,0)}
 
 #portfolio{text-align:center;padding-top:max(116px,17vh)}
 #portfolio h2{margin-bottom:14px}
@@ -130,7 +129,6 @@ h2{font-size:clamp(36px,4.1vw,70px);margin-bottom:48px}
 .pdf{margin-top:15px}
 .collage,#contact,footer{background-color:#fafafa;color:#171921}
 .collage{position:relative;overflow:hidden;height:95svh;background-image:url(contour.svg)}
-.collage img{position:absolute;left:var(--left);top:var(--top);width:var(--w);border-radius:16px;box-shadow:0 15px 50px #0003;transform:translate(-50%,-50%) rotate(var(--r));transition:scale .4s}
 #contact .bio{align-items:start;grid-template-columns: .86fr 1.3fr;gap:32px}
 #contact .bio>div,form{background:white;box-shadow:0 15px 34px #0a162126;border-radius:22px;padding:32px}
 #contact img{width:100%;border-radius:15px;max-height:320px;object-fit:cover;margin-top:20px}
@@ -161,7 +159,6 @@ form button{width:100%;border-radius:12px}
  #prev{left:4px}#next{right:4px}
  .art{font-size:19px}
  .collage{height:62svh}
- .collage img{width:calc(var(--w)*1.65);border-radius:8px}
  #contact .bio>div,form{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){#home,.zoom{height:auto}.zoom div{height:45vh}.history article{opacity:1!important}}
@@ -184,17 +181,13 @@ a.card strong{display:block;margin:0 8px 4px}
 main{overflow-x:clip}.summary,.hello,.history>div,form,#contact .bio>div{min-width:0}
 
 .folders button i{bottom:18%;background-position:50% 19%;overflow:hidden}
-.folders button:nth-child(2) i,.folders button:nth-child(3) i{background:linear-gradient(135deg,var(--tone) 13%,#fefeff 13% 87%,var(--tone) 87%);color:#122444;font:700 clamp(11px,1vw,16px) Georgia;padding:11% 3%;border:4px double var(--tone)}
-.folders button:nth-child(2) i:after,.folders button:nth-child(3) i:after{display:block;content:'Amanda Puja Nur Aini';margin:7% 4%;font-size:.8em;border-bottom:1px solid #415068}
-.folders button i:nth-child(1){--tone:#c0a464}
-.folders button i:nth-child(2){--tone:#175991}
-.folders button i:nth-child(3){--tone:#217963}
 @media(min-width:761px){.portrait{translate:0 -24px}.hello h3{line-height:1.07}}
 
 #rings{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:1}
-#home,#about .wrap,.zoom,#portfolio>*,.depth img,#contact .wrap,footer{position:relative;z-index:2}
+#home,#about .wrap,.zoom,#portfolio>*,#contact .wrap,footer{position:relative;z-index:2}
 #about,.collage,#contact,#portfolio{background-image:none}
-.hiker{transform:translateX(-50%) skewX(-3.1deg);transform-origin:50% 100%}
+/* Level the subject's posture around the feet; keep the camera static. */
+.hiker{transform:translateX(-50.6%) rotate(4.2deg);transform-origin:50% 100%;mask-image:linear-gradient(black 85%,transparent 99%);}
 .lanyard{position:relative;display:grid;justify-items:center;align-self:center;min-width:0;padding-top:112px;z-index:3}
 .lanyard svg{position:absolute;top:0;width:100%;height:112px;overflow:visible;pointer-events:none}
 .lanyard path{fill:none;stroke:#0866cf;stroke-width:17}
@@ -222,7 +215,6 @@ time{color:#8fc4ff;font-size:12px}
 .work a:hover{text-decoration:underline}
 .collage{height:190svh;overflow:visible}
 .depth{position:sticky;top:0;height:100svh;overflow:hidden}
-.depth img{position:absolute;will-change:transform;max-height:49svh;object-fit:cover}
 @media(max-width:760px){
  .history{grid-template-columns:1fr}
  .history>div:first-child{position:static}
@@ -241,3 +233,47 @@ a.card h3{white-space:normal;line-height:1.28;min-height:2.56em;overflow-wrap:an
 #tabs button:nth-child(2){--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='9' r='7'/%3E%3Cpath d='M8 15 6 22l6-3 6 3-2-7'/%3E%3C/svg%3E")}
 #tabs button:nth-child(3){--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 5 6M18 5h4q0 7-5 6M12 14v6M6 21h12'/%3E%3C/svg%3E")}
 @media(max-width:760px){#portfolio{padding-top:105px}#tabs{margin-bottom:26px}a.card h3{font-size:16px}}
+
+/* The title, About and gallery share a single background and pointer field. */
+body{background-color:color-mix(in srgb,#030913,#fafafa calc(var(--dawn,0)*100%))}
+#portfolio{background-color:transparent}
+.zoom{pointer-events:none;z-index:0}
+.zoom div{background:none}
+.zoom b{letter-spacing:-.065em}
+@media(prefers-reduced-motion:no-preference){
+ .zoom{height:195svh;margin:-20svh 0 -65svh}
+ .folders{padding-bottom:12svh}
+ #portfolio{padding-top:max(110px,16svh)}
+}
+@media(prefers-reduced-motion:reduce){
+ #portfolio{background:#fafafa}
+}
+.folders button i{padding:0;box-shadow:0 3px 14px #0004;inset:2% 8% 14%;transform:translateY(calc(var(--n)*6%)) rotate(calc(var(--n)*4deg))}
+.folders button strong{inset:30% 0 0;backdrop-filter:blur(2px)}
+.folders button i img,.folders .paper,.folders .paper canvas{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.folders .paper{display:grid;text-align:center;font-size:11px}
+.folders button i img.NusaPond,.card img.NusaPond,#detail img.NusaPond{object-fit:contain;background:#f1fbff;padding:6%}
+.card .project-source{background:#f3f6fa}
+#detail img.project-source{height:auto;max-height:48svh}
+.collage{height:340svh}
+.depth{z-index:2}
+.photo{position:absolute;top:var(--top);left:var(--left);width:var(--w);pointer-events:none;transform-origin:center}
+.photo img,.photo .paper{display:block;width:100%;max-height:47svh;object-fit:cover;border-radius:14px;box-shadow:0 14px 36px #15233626}
+.photo .paper{background:#fff;display:grid;place-items:center}
+.photo .paper canvas{width:100%;height:100%}
+@media(max-width:760px){
+ .folders button{width:min(76%,310px)}
+ .folders{gap:100px}
+ .photo{width:calc(var(--w)*1.55)}
+ .photo img,.photo .paper{border-radius:8px}
+ .collage{height:280svh}
+}
+@media(prefers-reduced-motion:reduce){.collage{height:100svh}}
+
+@media(prefers-reduced-motion:no-preference){
+ #portfolio{opacity:var(--gallery-enter,1)}
+ #portfolio h2{animation:none}
+ .zoom div{isolation:isolate}
+}
+.photo canvas{max-width:100%}
+.folders button i:has(.NusaPond){background:#f1fbff}
