@@ -1,9 +1,8 @@
 // Vercel Node function. Only the comment feed is readable.
-const endpoint=process.env.PORTFOLIO_SCRIPT_URL;
+const endpoint=process.env.PORTFOLIO_SCRIPT_URL||'https://script.google.com/macros/s/AKfycbz-g9mnzr26H0Zc_CdRX4JgB-EqlZHa9i8H_3QnRiyglJhpMgRUaxBfHad3Wa5qsijF/exec';
 const limits=new Map();
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
- if(!endpoint)return res.status(503).json({setup:true});
  const post=req.method==='POST';
  if(!post&&req.method!=='GET')return res.status(405).end();
  const url=new URL(endpoint);
@@ -25,6 +24,7 @@ module.exports=async function handler(req,res){
  }else url.searchParams.set('offset',String(Math.max(0,parseInt(req.query.offset,10)||0)));
  try{
   const result=await fetch(url,options);
+  if(result.url && new URL(result.url).hostname==='accounts.google.com')return res.status(503).json({error:'deployment_access'});
   const data=await result.json();
   if(!result.ok||!data.ok)return res.status(data.busy?429:400).json({busy:!!data.busy});
   if(post)return res.json({ok:true,savedOnly:!!data.savedOnly});
