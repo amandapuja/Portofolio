@@ -3,9 +3,32 @@
  const card=document.querySelector('.badge'), mount=card.parentElement;
  const rope=mount.querySelector('svg'), strands=rope.querySelectorAll('path');
  let x=0,y=0,vx=0,vy=0,angle=0,spin=0,drag=null,raf=0,last=0;
+ let visible=false,entered=false,back=false;
+ const flip=mount.querySelector('.flip');
+ function turn(){
+  back=!back;
+  card.classList.toggle('turned',back);
+  card.querySelector('.front').inert=back;
+  card.querySelector('.back').inert=!back;
+  flip.querySelector('b').textContent=back?'Lihat profil':'Balik kartu';
+  resetTilt();start();
+ }
+ function resetTilt(){card.querySelector('.tilt').removeAttribute('style')}
+ function hover(e){
+  if(e.target.closest('a'))return;
+  if(back||reduced.matches||e.pointerType!=='mouse')return;
+  const rect=card.getBoundingClientRect();
+  const u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;
+  card.querySelector('.tilt').style.cssText='--u:'+100*u+'%;--v:'+100*v+'%;--rx:'+(0.5-v)*24+'deg;--ry:'+(u-.5)*24+'deg;--dx:'+(u-.5)*16+'px;--dy:'+(v-.5)*16+'px';
+ }
+ flip.onclick=turn;
+ card.onpointerleave=resetTilt;
+ function start(){
+  if(!raf&&visible&&!drag&&!reduced.matches){last=performance.now();raf=requestAnimationFrame(tick)}
+ }
  function draw(){
   const w=mount.clientWidth, top=card.offsetTop;
-  const end=w/2+x, height=top+y+17;
+  const end=w/2+x, height=top+y-8;
   rope.setAttribute('viewBox','0 0 '+w+' '+top);
   const path='M '+(w/2)+' 0 C '+(w/2)+' '+top*.48+' '+(end-x*.24-vx*.022)+' '+(height*.72)+' '+end+' '+height;
   for(const s of strands)s.setAttribute('d',path);
@@ -14,26 +37,30 @@
  function tick(t){
   const dt=Math.min(.032,(t-last)/1000||.016);last=t;
   if(!drag){
-   vx+=(-90*x-9*vx)*dt;vy+=(-132*y-12*vy)*dt;
+   vx+=(-90*(x-(back||card.matches(":hover,:focus-within")?0:4*Math.sin(t*.0017)))-9*vx)*dt;vy+=(-132*y-12*vy)*dt;
    x+=vx*dt;y+=vy*dt;
    spin+=(-88*angle-10*spin+vx*1.6)*dt;angle+=spin*dt;
   }
   draw();
-  raf=!drag&&Math.abs(x)+Math.abs(y)+Math.abs(angle)+Math.abs(vx)+Math.abs(vy)+Math.abs(spin)>.25?requestAnimationFrame(tick):0;
+  raf=visible&&!drag&&!reduced.matches&&(!back||Math.abs(x)+Math.abs(y)+Math.abs(angle)+Math.abs(vx)+Math.abs(vy)+Math.abs(spin)>.25)?requestAnimationFrame(tick):0;
  }
  function release(e){
   if(!drag||drag.id!==e.pointerId)return;
-  drag=null;
+  const tap=!drag.moved&&e.type==="pointerup";drag=null;
+  if(tap)turn();
   if(reduced.matches){x=y=vx=vy=spin=angle=0;draw();return}
-  last=performance.now();raf=requestAnimationFrame(tick);
+  start();
  }
  card.onpointerdown=e=>{
-  if(e.button!==0||drag)return;
-  cancelAnimationFrame(raf);card.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX-x,y:e.clientY-y,t:e.timeStamp};vx=vy=spin=0;
+  if(e.button!==0||drag||e.target.closest("a"))return;
+  cancelAnimationFrame(raf);raf=0;resetTilt();card.setPointerCapture(e.pointerId);
+  drag={sx:e.clientX,sy:e.clientY,id:e.pointerId,x:e.clientX-x,y:e.clientY-y,t:e.timeStamp};vx=vy=spin=0;
  };
  card.onpointermove=e=>{
-  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag)return hover(e);
+  if(e.pointerId!==drag.id)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
+  drag.moved=true;
   const bound=Math.min(innerWidth*.28,185),dt=Math.max(.016,(e.timeStamp-drag.t)/1000);
   const dx=bound*Math.tanh((e.clientX-drag.x)/bound);
   const dy=Math.max(-42,160*Math.tanh((e.clientY-drag.y)/160));
@@ -41,14 +68,11 @@
   x=dx;y=dy;drag.t=e.timeStamp;angle=-x*.095;draw();
  };
  card.onpointerup=card.onpointercancel=card.onlostpointercapture=release;
- card.onkeydown=e=>{
-  if(e.key==='Enter'){openDetail('<img src="amanda.webp" alt="Amanda Puja Nur Aini">');return}
-  if(e.key===' '||e.key.startsWith('Arrow')){
-   e.preventDefault();if(drag)return;
-   x=e.key==='ArrowLeft'?-50:e.key==='ArrowRight'?50:0;y=56;
-   drag={id:-1};release({pointerId:-1});
-  }
- };
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  if(visible&&!entered&&!reduced.matches){entered=true;y=-82;x=-26;angle=9}
+  start();
+ }).observe(mount);
  new ResizeObserver(draw).observe(mount);draw();
  document.querySelectorAll('.mark img').forEach(img=>{
   function fallback(){img.remove()}

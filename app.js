@@ -1,43 +1,55 @@
 const $ = s => document.querySelector(s);
 const projects = [
- ['Agriconnect','Aku menggabungkan data sensor dan AI untuk membantu petani tebu memantau kondisi kebun dan meningkatkan produktivitas.','AI + IoT'],
- ['Eco Gebutas','Aku merancang genteng dari limbah tebu dan sistem IoT untuk memantau kondisi genteng tersebut.','Green technology'],
- ['Web API','Aku membuat API internal yang menghubungkan data dan mengotomatiskan alur kerja perusahaan. Efisiensi proses operasional meningkat hingga 30%.','Backend'],
- ['Cyber Lab','Aku merancang situs simulasi pengujian keamanan untuk membantu peserta pelatihan mengenali risiko pada aplikasi web.','Cyber security'],
- ['Robot Line Follower','Bersama Robotic Community School, aku memprogram robot berbasis Arduino agar dapat mengikuti garis secara otomatis.','Robotics'],
- ['Blog Teknologi','Aku membangun dan mengelola blog pribadi untuk membagikan catatan belajar teknologi sekaligus mendokumentasikan pekerjaanku.','Web development']
-].map(([title,desc,label])=>({title,desc,label}));
-projects[0].repo='agriconnect';
-projects.splice(1,0,
- {title:'DrainWatch',desc:'Ruang kerja riset untuk memantau kondisi drainase di Bojongsoang dan Bandung Raya.',label:'Observatorium drainase',repo:'DrainWatch'},
- {title:'ClickGuard',desc:'Asesmen pengenalan phishing dengan dasbor hasil untuk riset Teori Peluang di Universitas Telkom.',label:'Cyber security',repo:'ClickGuard'},
- {title:'ECOBAT',desc:'Sistem manajemen baterai kendaraan listrik dengan pemantauan berbasis AI.',label:'Smart AI BMS',repo:'Ecobat'},
- {title:'NusaPond',desc:'Simulasi digital twin untuk mengamati kondisi kolam dan menguji skenario akuakultur.',label:'Digital twin',repo:'NusaPond'}
-);
-const projectArt={
- DrainWatch:['assets/drainage-landscape-v6.svg','drainwatch.svg'],
- Ecobat:['assets/ecobat-prototype.png','ecobat.png'],
- NusaPond:['public/favicon.png','nusapond.png']
-};
-function projectImage(item){
- const [path,backup]=projectArt[item.repo];
- const url='https://raw.githubusercontent.com/amandapuja/'+item.repo+'/main/'+path;
- return '<img class="project-source '+item.repo+'" src="'+backup+'" data-live="'+url+'" alt="'+item.title+'">';
-}
-// Show the checked-in image immediately. Replace only when the latest source decodes.
-const sourceUpdates=new Map();
-function refreshArt(root){
- root.querySelectorAll('img[data-live]').forEach(el=>{
-  const url=el.dataset.live;
-  if(!sourceUpdates.has(url)){
-   const live=new Image();
-   live.referrerPolicy='no-referrer';
-   live.src=url;
-   sourceUpdates.set(url,live.decode().then(()=>live.src).catch(()=>null));
-  }
-  sourceUpdates.get(url).then(src=>{if(src&&el.isConnected)el.src=src});
- });
-}
+ {
+  "title": "DrainWatch",
+  "desc": "Pantau kondisi saluran drainase, data sensor, dan risiko banjir melalui satu dasbor.",
+  "url": "https://drainwatch-delta.vercel.app/",
+  "image": "projects/drainwatch.webp",
+  "page": 1
+ },
+ {
+  "title": "NusaPond",
+  "desc": "Pantau kualitas air kolam lewat sensor dan lihat model digital tambak secara langsung.",
+  "url": "https://nusapond.vercel.app/",
+  "image": "projects/nusapond.webp",
+  "page": 2
+ },
+ {
+  "title": "GeoNerva",
+  "desc": "Jelajahi peta risiko bencana dan temukan rute evakuasi di sekitar lokasi.",
+  "url": "https://geonerva.vercel.app/",
+  "image": "projects/geonerva.webp",
+  "page": 3
+ },
+ {
+  "title": "Eco Gebutas",
+  "desc": "Kenali proses pembuatan genteng ramah lingkungan dari limbah tebu.",
+  "url": "https://eco-gebutas.vercel.app/",
+  "image": "projects/eco-gebutas.webp",
+  "page": 4
+ },
+ {
+  "title": "AQUA-LOCK AI",
+  "desc": "Lihat simulasi tiga dimensi sistem budidaya dan kondisi perairan.",
+  "url": "https://aqualock-ai.vercel.app/",
+  "image": "projects/aqualock.webp",
+  "page": 5
+ },
+ {
+  "title": "1 Rumah 1 Kompos",
+  "desc": "Pelajari cara mengolah sampah organik rumah tangga menjadi kompos.",
+  "url": "https://v0-proyek-sosial-website.vercel.app/",
+  "image": "projects/kompos.webp",
+  "page": 6
+ },
+ {
+  "title": "ECOBAT",
+  "desc": "Pantau kondisi baterai kendaraan listrik dengan sistem manajemen baterai berbasis AI.",
+  "url": "https://ecobat-nine.vercel.app/",
+  "image": "projects/ecobat.webp",
+  "page": 7
+ }
+];
 const certificates = [
  [26,'MikroTik Certified Network Associate','MikroTik · Mei 2025'],
  [24,'Google Network Security','Google · Coursera · Juli 2026'],
@@ -68,15 +80,6 @@ const awards = [
 ].map(([title,desc],i)=>({title,desc,label:'Award',file:'award'+i}));
 certificates.sort((a,b)=>Number(!a.code)-Number(!b.code));
 const groups={Projects:projects,Certificates:certificates,Awards:awards};
-const palette=['#06ac88','#3398ef','#8158ff','#d05945','#eb9f26','#078cc2'];
-const symbols=[
- '<path d="M32 56V33Q4 36 6 8Q34 7 32 33Q32 11 58 13Q60 38 32 36M18 20L32 34L47 24M16 55H48"/>',
- '<path d="M5 31L32 8L59 31M12 26V54H52V26M23 47Q15 30 43 28Q44 51 23 47L35 37"/>',
- '<path d="M19 16L4 32L19 48M45 16L60 32L45 48M38 9L26 55"/>',
- '<path d="M32 4L55 13V27Q55 48 32 60Q9 48 9 27V13ZM21 32L29 40L43 24"/>',
- '<rect x="8" y="17" width="48" height="37" rx="10"/><path d="M32 17V6M22 30V34M42 30V34M26 44H38M3 30V40M61 30V40"/>',
- '<rect x="5" y="9" width="54" height="46" rx="5"/><path d="M5 21H59M15 32H26V44H15ZM34 32H49M34 42H45"/>'
-];
 let group='Projects',start=0;
 const modal=$('dialog');
 // Reuse one PDF worker per document and limit the number of active canvases.
@@ -117,14 +120,10 @@ async function preview(item,box){
 }
 function artwork(item,i){
  if(item.file)return '<span class="paper" aria-hidden="true">Memuat halaman '+sourceFor(item).page+'…</span>';
- if(projectArt[item.repo])return projectImage(item);
- if(item.repo)return '<img class="repo" alt="'+item.title+' · '+item.label+'" src="https://opengraph.githubassets.com/portfolio/amandapuja/'+item.repo+'">';
- if(!item.file)return '<div class="art project" style="--accent:'+palette[i%6]+'"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">'+symbols[i%6]+'</svg><em>'+item.label+'</em></div>';
- return '<div class="art" style="--accent:'+palette[i%6]+'"><em>'+item.label+'</em>'+item.title+'</div>';
+ return '<img class="project-source" src="'+item.image+'" alt="Pratinjau situs '+item.title+'">';
 }
 function openDetail(html){
  $('#detail').innerHTML=html;
- refreshArt(modal);
  modal.showModal();
  modal.scrollTop=0;
 }
@@ -143,10 +142,11 @@ function render(step=0){
   const existing=track.querySelector('[data-key="'+id+'"]');
   if(existing){
    existing.style.order=offset;
-   existing.tabIndex=offset<0||offset>(mobile?0:1)?-1:0;
+   if(item.file)existing.tabIndex=offset<0||offset>(mobile?0:1)?-1:0;
+   else existing.querySelectorAll('button,a').forEach(link=>link.tabIndex=offset<0||offset>(mobile?0:1)?-1:0);
    continue;
   }
-  const card=document.createElement(item.file?'a':'button');
+  const card=document.createElement(item.file?'a':'article');
   card.dataset.key=id;
   card.style.order=offset;
   card.className='card';
@@ -160,10 +160,13 @@ function render(step=0){
    card.setAttribute('aria-label',item.title+' · '+item.desc+' · Buka PDF halaman '+page);
    preview(item,card.querySelector('.paper'));
   }else{
-   card.onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':''));
+   card.classList.add('site-card');
+   card.removeAttribute('tabindex');
+   card.innerHTML='<button class="view-project" aria-label="Perbesar gambar '+item.title+'">'+artwork(item,i)+'</button><h3>'+item.title+'</h3><p>'+item.desc+'</p><a class="visit" href="'+item.url+'" target="_blank" rel="noopener">Kunjungi website ↗</a>';
+   card.querySelector('button').onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><a class="visit" href="'+item.url+'" target="_blank" rel="noopener">Kunjungi website ↗</a><a href="projects.pdf#page='+item.page+'" target="_blank" rel="noopener">Lihat halaman PDF ↗</a>');
   }
+  if(!item.file)card.querySelectorAll('button,a').forEach(link=>link.tabIndex=offset<0||offset>(mobile?0:1)?-1:0);
   track.append(card);
-  refreshArt(card);
  }
  for(const c of [...track.children])if(!keep.has(c.dataset.key)){c.remove();c.querySelector('.paper')?.cancelPreview?.()}
  if(step && !matchMedia('(prefers-reduced-motion:reduce)').matches)
@@ -186,7 +189,7 @@ for(const [name,items] of Object.entries(groups)){
   b.textContent=name;
   if(target==='#tabs')b.setAttribute('aria-label',name);
   if(target==='.folders'){
-   const samples=name==='Projects'?items.filter(item=>projectArt[item.repo]).slice(0,3).reverse():items.slice(0,3);
+   const samples=name==='Projects'?[items[0],items[4],items[2]]:items.slice(0,3);
    b.innerHTML=samples.map((item,i)=>'<i aria-hidden="true" style="--n:'+(i-1)+'">'+artwork(item,i)+'</i>').join('')+'<strong><b>'+items.length+'</b>'+name+'</strong>';
    b.querySelectorAll('.paper').forEach((box,i)=>box.dataset.file=samples[i].file);
   }
@@ -198,7 +201,6 @@ const loadNearby=new IntersectionObserver(entries=>{
  for(const {target,isIntersecting} of entries){
   if(!isIntersecting)continue;
   loadNearby.unobserve(target);
-  refreshArt(target);
   target.querySelectorAll('.paper[data-file]').forEach(box=>preview({file:box.dataset.file},box));
  }
 },{rootMargin:'480px'});
@@ -208,7 +210,7 @@ $('.slider').addEventListener('keydown',e=>{
  e.preventDefault();
  render(e.key==='ArrowLeft'?-1:1);
  const current=[...$('#track').children].find(card=>card.style.order==='0');
- current?.focus({preventScroll:true});
+ (current?.querySelector('button')||current)?.focus({preventScroll:true});
 });
 $('#prev').onclick=()=>render(-1);
 $('#next').onclick=()=>render(1);
@@ -245,12 +247,7 @@ $('form').onsubmit=e=>{
  location.href='mailto:azxmand1506@gmail.com?subject='+encodeURIComponent('Portofolio — '+data.get('sender'))+'&body='+encodeURIComponent(data.get('message'));
 };
 
-document.addEventListener('error',e=>{
- if(e.target.matches?.('img.repo')){
-  const item=projects.find(p=>p.repo&&e.target.src.endsWith('/'+p.repo));
-  if(item)e.target.outerHTML=artwork({...item,repo:null},projects.indexOf(item));
- }
-},true);
+
 
 for(let i=0;i<31;i++){
  const star=document.createElement('i');
@@ -267,15 +264,13 @@ const appear=new IntersectionObserver(entries=>{
 document.querySelectorAll('h2,.hello,.summary,.history>div,form,#contact .bio>div').forEach(el=>appear.observe(el));
 // Screen coordinates at the middle of the camera move, then entry and exit times.
 const photos=[
- [awards[10], 79, 51, 20, 4, .02,.56],
- ['museum.webp', 26, 71, 17,-5, .00,.62],
- ['amanda.webp',53, 30, 15, 7, .04,.66],
- [projects[1], 30, 46, 13, 9, .11,.71],
- [awards[0], 62, 70, 14,-8, .09,.75],
- [certificates[0], 73, 36, 14,-5, .19,.80],
- [projects[3], 43, 34, 12,-6, .21,.86],
- [awards[1],46,64,11,5,.24,.92],
- [awards[2],64,53,10,8,.29,.99]
+ [projects[1],78,54,23,4,.01,.56],
+ [projects[0],23,70,23,-5,.00,.63],
+ [projects[2],50,26,21,7,.04,.69],
+ [projects[3],26,36,19,9,.11,.76],
+ [projects[4],60,77,19,-8,.12,.82],
+ [projects[5],72,31,17,-5,.21,.90],
+ [projects[6],43,55,17,5,.27,.99]
 ];
 const collage=$('.collage'), depthLayer=$('.depth');
 const tiles=photos.map(([source,x,y,w,r],i)=>{
