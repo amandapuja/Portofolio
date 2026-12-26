@@ -1,7 +1,7 @@
 // The strap and card share one spring. Positions are CSS pixels.
 (()=>{
  const card=document.querySelector('.badge'), mount=card.parentElement;
- const rope=mount.querySelector('svg'), strands=rope.querySelectorAll('path');
+ const rope=mount.querySelector('.strap'), strands=rope.querySelectorAll('path'), emblem=rope.querySelector('.emblem');
  let x=0,y=0,vx=0,vy=0,angle=0,spin=0,drag=null,raf=0,last=0;
  let visible=false,entered=false,back=false;
  const flip=mount.querySelector('.flip');
@@ -28,10 +28,14 @@
  }
  function draw(){
   const w=mount.clientWidth, top=card.offsetTop;
-  const end=w/2+x, height=top+y-8;
+  const rad=angle*Math.PI/180;
+  const end=w/2+x+24*Math.sin(rad), height=top+y-24*Math.cos(rad);
   rope.setAttribute('viewBox','0 0 '+w+' '+top);
   const path='M '+(w/2)+' 0 C '+(w/2)+' '+top*.48+' '+(end-x*.24-vx*.022)+' '+(height*.72)+' '+end+' '+height;
   for(const s of strands)s.setAttribute('d',path);
+  const line=strands[0], mid=line.getTotalLength()*.53;
+  const a=line.getPointAtLength(mid), b=line.getPointAtLength(mid+1);
+  emblem.setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI-90)+')');
   card.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)';
  }
  function tick(t){

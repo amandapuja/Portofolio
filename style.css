@@ -122,7 +122,7 @@ h2{font-size:clamp(36px,4.1vw,70px);margin-bottom:48px}
 #detail img{max-height:62vh;object-fit:contain}
 #detail a{display:inline-block;margin:8px 16px 0 0}
 @keyframes slide{from{translate:var(--from) 0;opacity:.1}}
-.pdf{margin-top:15px}
+
 .collage,#contact,footer{background-color:#fafafa;color:#171921}
 .collage{position:relative;overflow:hidden;height:95svh;background-image:url(contour.svg)}
 #contact .bio{align-items:start;grid-template-columns: .86fr 1.3fr;gap:32px}
@@ -183,7 +183,7 @@ main{overflow-x:clip}.summary,.hello,.history>div,form,#contact .bio>div{min-wid
 #home,#about .wrap,.zoom,#portfolio>*,#contact .wrap,footer{position:relative;z-index:2}
 #about,.collage,#contact,#portfolio{background-image:none}
 /* Level the subject's posture around the feet; keep the camera static. */
-.hiker{transform:translateX(-50.6%) rotate(4.2deg);transform-origin:50% 100%;mask-image:linear-gradient(black 85%,transparent 99%);}
+.hiker{transform:translateX(-51.8%) skewX(-4.8deg);transform-origin:50% 100%;mask-image:linear-gradient(black 85%,transparent 99%);}
 
 
 
@@ -343,15 +343,16 @@ body{background-color:color-mix(in srgb,#030913,#fafafa calc(var(--dawn,0)*100%)
 @media(prefers-reduced-motion:reduce){.photo,.documents .card strong,.documents .paper:after{transition:none}}
 
 .lanyard{position:relative;display:grid;justify-items:center;min-width:0;padding-top:126px;z-index:3}
-.lanyard svg{position:absolute;top:0;width:100%;height:126px;overflow:visible;pointer-events:none;filter:drop-shadow(3px 4px 4px #0007)}
-.lanyard path{fill:none;stroke:#525760;stroke-width:25}
-.lanyard .band{stroke:#111;stroke-width:23}
-.lanyard .weave{stroke:#343434;stroke-width:19;stroke-dasharray:.8 1.7}
+.lanyard .strap{position:absolute;top:0;width:100%;height:126px;overflow:visible;pointer-events:none;filter:drop-shadow(3px 4px 4px #0007)}
+.strap path{fill:none}
+.strap .rim{stroke:#090a0b;stroke-width:32}
+.strap .band{stroke:#232327;stroke-width:30}
+.strap .edge{stroke:#121214;stroke-width:28}
+.strap .inner{stroke:#1a1a1c;stroke-width:24}
+.strap .weave{stroke:#39393c;stroke-width:24;stroke-dasharray:.55 1.5;opacity:.6}
+.clasp{position:absolute;left:50%;translate:-50%;top:-30px;width:60px;height:56px;pointer-events:none;z-index:3;filter:drop-shadow(0 1px 1px #0007)}
 .badge{width:min(260px,94%);aspect-ratio:591/1012;position:relative;transform-origin:50% 0;touch-action:none;cursor:grab;user-select:none;perspective:950px;container-type:inline-size}
 .badge:active{cursor:grabbing}
-.badge:before,.badge:after{content:'';position:absolute;left:50%;translate:-50%;background:linear-gradient(100deg,#808997,#fff 30%,#707986 65%,#e8f0ff);border-radius:4px;box-shadow:0 2px 5px #0008;z-index:2}
-.badge:before{top:-28px;width:27px;height:17px}
-.badge:after{top:-14px;width:17px;height:27px;border-radius:4px 4px 7px 7px}
 .tilt,.flipper,.face{position:absolute;inset:0;border-radius:16px}
 .tilt,.flipper{transform-style:preserve-3d}
 .tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .19s}
@@ -380,7 +381,7 @@ body{background-color:color-mix(in srgb,#030913,#fafafa calc(var(--dawn,0)*100%)
 .site-card p{display:block;min-height:3em}
 .visit{display:inline-block;color:var(--blue);font-weight:700;margin:0 6px 6px;font-size:14px}
 .visit:hover{text-decoration:underline}
-@media(max-width:760px){.lanyard{padding-top:92px}.lanyard svg{height:92px}.badge{width:min(240px,90%)}}
+@media(max-width:760px){.lanyard{padding-top:92px}.lanyard .strap{height:92px}.badge{width:min(240px,90%)}}
 @media(prefers-reduced-motion:reduce){.flipper,.tilt,.front img{transition:none}}
 
 dialog:has(.viewer){background:#08101dee;color:white;width:min(1050px,96vw);padding:54px 14px 14px}
