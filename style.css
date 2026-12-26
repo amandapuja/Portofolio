@@ -447,7 +447,11 @@ body:has(dialog[open]){overflow:hidden}
 .history .work article .meta{font-size:13px;color:#c3cedc}
 .roles{list-style:none;padding:0;margin:8px 0 0;padding-left:40px}
 .roles li{position:relative;font-size:14px;line-height:1.45}
-.roles time{display:block;margin-top:4px}
+.roles time{display:block;width:fit-content;max-width:100%;margin-top:6px;text-wrap:balance}
+@container (min-width:520px){
+ .timeline .roles li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+ .timeline .roles time{margin:0}
+}
 .roles li:not(:last-child){padding-bottom:20px}
 .roles li:before,.roles li:not(:last-child):after{position:absolute;content:"";left:-21px;transform:translateX(-50%);background:#a9b8cb}
 .roles li:before{top:6px;width:8px;height:8px;border-radius:50%}
@@ -472,9 +476,9 @@ body:has(dialog[open]){overflow:hidden}
 }
 .history .timeline .mark{position:relative;inset:auto;width:38px;height:38px;grid-area:1/1}
 .history .timeline .mark img{padding:3px}
-.history .timeline .mark img[src="iot-lab.png"]{padding:0}
+.history .timeline .mark img:is([src="iot-lab.png"],[src="tedx-telkom.png"]){padding:0}
 .timeline article>b{grid-area:1/2;font-size:14px;overflow-wrap:anywhere;color:#e1e6ec}
-.timeline article>time,.timeline small span{font-size:11px;color:#ccd3db;background:#ffffff0e;border:1px solid #ffffff26;padding:3px 9px;border-radius:20px}
+.timeline time,.timeline small span{line-height:1.35;font-weight:400;font-size:11px;color:#ccd3db;background:#ffffff0e;border:1px solid #ffffff26;padding:3px 9px;border-radius:20px}
 .timeline article>time{grid-area:1/3;white-space:nowrap}
 .timeline article>p,.timeline article>small,.timeline article>ol{grid-column:1/-1;min-width:0}
 @container (max-width:350px){
@@ -487,7 +491,8 @@ body:has(dialog[open]){overflow:hidden}
 .timeline small span{border-radius:5px}
 @container (max-width:390px){
  .timeline article>b{grid-column:2/-1}
- .timeline article>time{grid-area:2/2/3/-1;justify-self:start;font-size:10px;margin-top:-5px}
+ .timeline article time{font-size:10px}
+ .timeline article>time{grid-area:2/2/3/-1;justify-self:start;margin-top:-5px}
  .history .timeline article>p{font-size:15px}
 }
 .history .timeline article:before{
