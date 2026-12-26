@@ -241,14 +241,6 @@ render();
 modal.onclose=()=>$('#detail').replaceChildren();
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-$('form').onsubmit=e=>{
- e.preventDefault();
- const data=new FormData(e.target);
- location.href='mailto:azxmand1506@gmail.com?subject='+encodeURIComponent('Portofolio — '+data.get('sender'))+'&body='+encodeURIComponent(data.get('message'));
-};
-
-
-
 for(let i=0;i<31;i++){
  const star=document.createElement('i');
  star.style.cssText='--x:'+Math.random()*100+'%;--y:'+Math.random()*38+'%;animation-delay:-'+Math.random()*6+'s';
@@ -261,7 +253,7 @@ const appear=new IntersectionObserver(entries=>{
   appear.unobserve(entry.target);
  }
 },{threshold:.14});
-document.querySelectorAll('h2,.hello,.summary,.history>div,form,#contact .bio>div').forEach(el=>appear.observe(el));
+document.querySelectorAll('h2,.hello,.summary,.history>div,.stack>*').forEach(el=>appear.observe(el));
 const moments=[
  'Juara 1 explorAction',
  'Workfolio · Smart Career Solution Award',
@@ -318,8 +310,8 @@ const tiles=moments.map((title,i)=>{
  depthLayer.append(tile);
  return tile;
 });
-const desktopSlots=[[-31,-20,-7],[1,30,4],[31,-19,6],[-31,24,5],[0,-25,-3],[31,24,-6]];
-const mobileSlots=[[-23,-24,-7],[24,28,6],[32,-1,4],[-25,27,5],[23,-25,6],[-32,0,-5]];
+// Project staggered layers onto a virtual camera moving with the scroll.
+const lanes=[[-.24,.18,-5],[.22,-.13,5],[.025,-.24,6],[.14,.22,-8],[-.29,-.11,9],[-.04,.23,4],[.30,.10,7],[-.11,-.21,-6]];
 const nav=$('nav'),sprite=$('.sprite'),links=[...nav.querySelectorAll('a')];
 const sections=links.map(a=>$(a.hash));
 function follow(a){sprite.style.transform='translateX('+(a.offsetLeft+(a.offsetWidth-sprite.offsetWidth)/2)+'px)'}
@@ -357,23 +349,21 @@ function paint(){
   const current=distances.indexOf(Math.min(...distances));
   rows.forEach((row,i)=>row.classList.toggle('current',i===current));
  }
- // Each frame recedes independently before its slot is reused.
  const bounds=collage.getBoundingClientRect();
- const slots=innerWidth<760?mobileSlots:desktopSlots;
- const travel=reduced.matches?0:clamp(-bounds.top/Math.max(1,bounds.height-vh))*17;
- if(bounds.top<vh*1.2&&bounds.bottom>-vh*.2){
+ const travel=clamp((vh*.24-bounds.top)/(bounds.height-vh*.47));
+ if(bounds.top<vh&&bounds.bottom>0){
   tiles.forEach((tile,i)=>{
-   const age=travel-i+3.45;
-   const fade=i>=13?0:ease((age-3.6)/1.75);
-   const enter=i<6?1:ease((age+1)/1.5);
-   const opacity=enter*(1-fade);
-   tile.style.visibility=opacity>.001?'visible':'hidden';
-   if(!opacity)return;
-   const [x,y,r]=slots[i%6];
-   const retreat=.28*fade;
-   tile.style.opacity=opacity;
-   tile.style.pointerEvents=opacity>.45?'auto':'none';
-   tile.style.transform='translate(-50%,-50%) translate('+x*(1-retreat)+'vw,'+y*(1-retreat)+'svh) scale('+(.76+enter*.24-fade*.68)+') rotate('+r*(1-fade)+'deg)';
+   const [x,y,r]=lanes[i%lanes.length];
+   const age=reduced.matches?(i<8?.51:-1):(travel*27.5-i)*.111;
+   const alpha=ease(age/.18)*(1-ease((age-.79)/.21));
+   tile.style.visibility=alpha>.001?'visible':'hidden';
+   if(!alpha)return;
+   const depth=reduced.matches?1.15:.53/(1-.83*age);
+   const dx=x*depth*(innerWidth<760?1.18:1);
+   tile.style.opacity=alpha;
+   tile.style.zIndex=tiles.length-i;
+   tile.style.pointerEvents=alpha>.4?'auto':'none';
+   tile.style.transform='translate(-50%,-50%) translate('+dx*100+'vw,'+y*depth*100+'svh) scale('+depth+') rotate('+r+'deg)';
   });
  }
  const contactTop=sections[3].getBoundingClientRect().top;
