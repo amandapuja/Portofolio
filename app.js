@@ -48,6 +48,13 @@ const projects = [
   "url": "https://ecobat-nine.vercel.app/",
   "image": "projects/ecobat.webp",
   "page": 7
+ },
+ {
+  "title": "Workfolio",
+  "desc": "Bangun portofolio profesional dengan mengerjakan studi kasus nyata dari perusahaan.",
+  "url": "https://workfolio-delta.vercel.app/",
+  "image": "projects/workfolio.webp",
+  "page": 8
  }
 ];
 const certificates = [
@@ -163,7 +170,7 @@ function render(step=0){
    card.classList.add('site-card');
    card.removeAttribute('tabindex');
    card.innerHTML='<button class="view-project" aria-label="Perbesar gambar '+item.title+'">'+artwork(item,i)+'</button><h3>'+item.title+'</h3><p>'+item.desc+'</p><a class="visit" href="'+item.url+'" target="_blank" rel="noopener">Kunjungi website ↗</a>';
-   card.querySelector('button').onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><a class="visit" href="'+item.url+'" target="_blank" rel="noopener">Kunjungi website ↗</a><a href="projects.pdf#page='+item.page+'" target="_blank" rel="noopener">Lihat halaman PDF ↗</a>');
+   card.querySelector('button').onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><a class="visit" href="'+item.url+'" target="_blank" rel="noopener">Kunjungi website ↗</a><a href="projects.pdf?v=8#page='+item.page+'" target="_blank" rel="noopener">Lihat halaman PDF ↗</a>');
   }
   if(!item.file)card.querySelectorAll('button,a').forEach(link=>link.tabIndex=offset<0||offset>(mobile?0:1)?-1:0);
   track.append(card);
