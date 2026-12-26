@@ -91,3 +91,69 @@ form{padding:20px}
 #detail article{border-color:#ddd}
 #detail article:before{color:#1374e4;border-color:#bbb}
 @media(max-width:420px){.art:not(.project){font-size:17px;padding:6px}}
+
+/* Foto dan gerakan */
+header{background:#041022;isolation:isolate}
+.scenery{position:absolute;inset:-6%;background:linear-gradient(90deg,#00102895,#00132638),url(forest.webp) center/cover;z-index:-2;transform:translate3d(var(--dx,0px),calc(var(--dy,0px) + var(--drift,0px)),0);transition:transform .5s ease-out}
+.scenery:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 62%,#040a16 96%)}
+.scene{width:min(1040px,83vw);display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;padding-top:45px;text-align:left;gap:4vw}
+.intro{flex:1}
+h1{font-size:clamp(46px,6.7vw,101px);line-height:1.03}
+.social{justify-content:flex-start}
+.memory{margin:0;position:relative;width:min(31vw,350px,46vh);padding:12px 12px 0;background:#fffdf4;color:#182135;box-shadow:0 20px 70px #0007;rotate:6deg;animation:sway 5s ease-in-out infinite;transition:rotate .4s,scale .4s;transform:translate(calc(var(--dx,0px) * -0.8),calc(var(--dy,0px) * -0.8))}
+.memory:before{content:"";position:absolute;top:-11px;width:40%;height:33px;background:#f2d99bbd;left:30%;rotate:-11deg;clip-path:polygon(0 0,100% 0,98% 28%,100% 60%,98% 100%,1% 100%,3% 75%,0 56%,2% 22%)}
+.memory img,.portrait img{width:100%;display:block;object-fit:cover}
+.memory img{aspect-ratio: .88;object-position:center 72%}
+figcaption{font:italic 25px/2.2 Georgia;text-align:center}
+.memory:hover{rotate:0deg;scale:1.05}
+@keyframes sway{0%,100%{translate:0 -9px}50%{translate:0 11px}}
+.pause{position:absolute;right:24px;bottom:28px;padding:0;background:#051022aa;border:1px solid #fff7;width:40px;height:40px}
+header i{z-index:-1}
+#role{animation:roleIn .52s;min-height:1.7em}
+@keyframes roleIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
+#about .bio h3{font-size:clamp(30px,3.6vw,54px)}
+.portrait{width:85%;margin:auto;overflow:hidden;border-radius:50% 50% 24px 24px;box-shadow:0 0 0 7px #071326,0 0 0 8px #629fde88,0 20px 60px #0058c12b}
+.portrait img{transition:transform .8s}
+.portrait:hover img{transform:scale(1.08)}
+.outline{border:1px solid #ffffff60;background:transparent;margin:10px 0}
+.ribbon{overflow:hidden;margin:80px 0 0;mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);display:flex}
+.ribbon div{white-space:nowrap;flex:none;animation:ticker 24s linear infinite;color:#c6d7ed;font-weight:700;font-size:24px}
+.ribbon b{padding:0 26px;color:#439fff}
+@keyframes ticker{to{transform:translateX(-100%)}}
+.folders button{animation:sway 5s ease-in-out infinite}
+.folders button:nth-child(2){animation-delay:-1.5s}
+.folders button:nth-child(3){animation-delay:-3s}
+.folders button:hover{rotate:-5deg;scale:1.06}
+#portfolio{text-align:center}
+#portfolio,.history{background-position:center var(--offset,0px)}
+.pdf{margin-top:22px}
+.card{animation:slide .5s cubic-bezier(.2,.7,.23,1)}
+@keyframes slide{from{opacity:.3;translate:var(--from,45px) 0}}
+.card:hover{transform:translateY(-7px);box-shadow:0 18px 48px #10274725}
+.card img{height:auto;object-fit:contain}
+#detail a{display:inline-block;margin:8px 20px 0 0}
+.reveal{animation:rise .75s both}
+@keyframes rise{from{transform:translateY(44px);opacity:0}}
+.paused *{animation-play-state:paused!important}
+@media(max-width:760px){
+.scene{flex-direction:column;gap:27px;padding-top:24px;text-align:center;width:95vw}
+.memory{width:min(48vw,24svh);padding:7px 7px 0}
+figcaption{font-size:15px}
+h1{font-size:clamp(37px,6.6svh,60px);margin:7px 0 12px}
+.social{justify-content:center}
+header p{margin:0 0 12px}
+header{min-height:665px}
+.down{bottom:16px}
+.pause{bottom:18px;right:16px}
+.portrait{max-width:320px}
+.ribbon{margin-top:40px}
+}
+@media(max-height:680px) and (min-width:761px){h1{font-size:64px}.memory{width:235px}}
+@media(prefers-reduced-motion:reduce){.scenery,.memory{transform:none}}
+
+.card .repo{width:100%;object-fit:cover}
+#detail .repo{aspect-ratio:2/1}
+.paused .reveal,.paused .intro,.paused .card,.paused #role{animation:none}
+@media(max-width:760px){#role{font-size:15px}}
+
+#detail object{display:block;width:100%;height:min(52vh,490px);border:0}

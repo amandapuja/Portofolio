@@ -7,6 +7,13 @@ const projects = [
  ['Robot Line Follower','Bersama Robotic Community School, aku memprogram robot berbasis Arduino agar dapat mengikuti garis secara otomatis.','Robotics'],
  ['Blog Teknologi','Aku membangun dan mengelola blog pribadi untuk membagikan catatan belajar teknologi sekaligus mendokumentasikan pekerjaanku.','Web development']
 ].map(([title,desc,label])=>({title,desc,label}));
+projects[0].repo='agriconnect';
+projects.splice(1,0,
+ {title:'DrainWatch',desc:'Ruang kerja riset untuk memantau kondisi drainase di Bojongsoang dan Bandung Raya.',label:'Observatorium drainase',repo:'DrainWatch'},
+ {title:'ClickGuard',desc:'Asesmen pengenalan phishing dengan dasbor hasil untuk riset Teori Peluang di Universitas Telkom.',label:'Cyber security',repo:'ClickGuard'},
+ {title:'ECOBAT',desc:'Sistem manajemen baterai kendaraan listrik dengan pemantauan berbasis AI.',label:'Smart AI BMS',repo:'Ecobat'},
+ {title:'NusaPond',desc:'Simulasi digital twin untuk mengamati kondisi kolam dan menguji skenario akuakultur.',label:'Digital twin',repo:'NusaPond'}
+);
 const certificates = [
  [26,'MikroTik Certified Network Associate','MikroTik · Mei 2025'],
  [24,'Google Network Security','Google · Coursera · Juli 2026'],
@@ -49,7 +56,9 @@ const symbols=[
 let group='Projects',start=0;
 const modal=$('dialog');
 function artwork(item,i){
- if(!item.file)return '<div class="art project" style="--accent:'+palette[i]+'"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">'+symbols[i]+'</svg><em>'+item.label+'</em></div>';
+ if(item.file?.startsWith('cert'))return '<div class="art certification" style="--accent:'+palette[i%6]+'"><em>'+item.desc.split(' · ')[0]+'</em>'+item.title+'</div>';
+ if(item.repo)return '<img class="repo" alt="'+item.title+' · '+item.label+'" src="https://opengraph.githubassets.com/portfolio/amandapuja/'+item.repo+'">';
+ if(!item.file)return '<div class="art project" style="--accent:'+palette[i%6]+'"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">'+symbols[i%6]+'</svg><em>'+item.label+'</em></div>';
  return '<div class="art" style="--accent:'+palette[i%6]+'"><em>'+item.label+'</em>'+item.title+'</div>';
 }
 function openDetail(html){
@@ -62,14 +71,15 @@ function render(step=0){
  start=(start+step+n)%n;
  const mobile=matchMedia('(max-width:760px)').matches;
  const track=$('#track');
+ track.style.setProperty('--from',step<0?'-150px':'150px');
  track.replaceChildren();
  for(let offset=-1;offset<(mobile?2:3);offset++){
   const i=(start+offset+n)%n, item=items[i];
   const card=document.createElement('button');
   card.className='card';
   if(offset<0||offset>(mobile?0:1))card.tabIndex=-1;
-  card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>View Details ↗</strong>';
-  card.onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.code?'<a href="https://www.dicoding.com/certificates/'+item.code+'" target="_blank" rel="noopener">Verifikasi di Dicoding ↗</a>':''));
+  card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>'+(item.file?.startsWith('cert')?'Lihat sertifikat':'View Details')+' ↗</strong>';
+  card.onclick=()=>openDetail((item.file?.startsWith('cert') && navigator.pdfViewerEnabled && !mobile?'<object type="application/pdf" data="sertifikasi.pdf#page='+(Number(item.file.slice(4))+1)+'&view=Fit&toolbar=0" aria-label="Pratinjau sertifikat"></object>':artwork(item,i))+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':'')+(item.file?.startsWith('cert')?'<a href="sertifikasi.pdf#page='+(Number(item.file.slice(4))+1)+'" target="_blank" rel="noopener">Lihat sertifikat asli ↗</a>':'')+(item.code?'<a href="https://www.dicoding.com/certificates/'+item.code+'" target="_blank" rel="noopener">Verifikasi di Dicoding ↗</a>':''));
   track.append(card);
  }
  $('#count').textContent=(start+1)+' / '+n;
@@ -96,7 +106,7 @@ render();
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 $('#cv').onclick=()=>{
- openDetail('<h3>Amanda Puja Nur Aini</h3>azxmand1506@gmail.com · linkedin.com/in/amanda-puja<p>Mahasiswa Teknologi Informasi dengan pengalaman administrasi server Linux, pengembangan API dan keamanan jaringan.</p>'+$('.history').innerHTML+'<h3>Skills</h3>Linux, MikroTik, Nginx, Apache, Flask, Python, Laravel, JavaScript, Flutter, Wireshark, Arduino<h3>Selected Awards</h3>'+[1,5,8,12].map(i=>awards[i].title+' · '+awards[i].desc).join('<br>')+'<br><button>Cetak / Simpan PDF</button>');
+ openDetail('<h3>Amanda Puja Nur Aini</h3>azxmand1506@gmail.com · linkedin.com/in/amanda-puja<p>Mahasiswa Teknologi Informasi dengan pengalaman administrasi server Linux, pengembangan API dan keamanan jaringan.</p>'+$('.history').innerHTML.replaceAll('reveal','')+'<h3>Skills</h3>Linux, MikroTik, Nginx, Apache, Flask, Python, Laravel, JavaScript, Flutter, Wireshark, Arduino<h3>Selected Awards</h3>'+[1,5,8,12].map(i=>awards[i].title+' · '+awards[i].desc).join('<br>')+'<br><button>Cetak / Simpan PDF</button>');
  $('#detail button').onclick=()=>window.print();
 };
 $('form').onsubmit=e=>{
@@ -115,3 +125,52 @@ for(let i=0;i<38;i++){
  dot.style.cssText='left:'+Math.random()*100+'%;top:'+(35+Math.random()*65)+'%;animation-delay:-'+Math.random()*10+'s';
  $('header').append(dot);
 }
+document.addEventListener('error',e=>{
+ if(e.target.matches?.('img.repo')){
+  const item=projects.find(p=>p.repo&&e.target.src.endsWith('/'+p.repo));
+  if(item)e.target.outerHTML=artwork({...item,repo:null},projects.indexOf(item));
+ }
+},true);
+const skills=['Linux','MikroTik','Python','Flask','IoT','Arduino','Laravel','Flutter','Wireshark'];
+$('.ribbon').innerHTML=('<div>'+skills.map(s=>s+'<b>✦</b>').join('')+'</div>').repeat(2);
+const reveal=new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting){
+  e.target.classList.add('reveal');
+  reveal.unobserve(e.target);
+ }
+},{threshold:.12});
+document.querySelectorAll('h2,.bio>div,article,.folders,form').forEach(el=>reveal.observe(el));
+const hero=$('header'), roles=['Information Technology Student','Cyber Security Enthusiast','Linux System Administrator','Computer & Network Engineer'];
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,role=0;
+function syncMotion(){
+ document.body.classList.toggle('paused',paused);
+ const b=$('.pause');
+ b.textContent=paused?'▶':'Ⅱ';
+ b.title=paused?'Putar animasi':'Jeda animasi';
+ b.setAttribute('aria-label',b.title);
+}
+syncMotion();
+$('.pause').onclick=()=>{paused=!paused;syncMotion()};
+setInterval(()=>{
+ if(paused||document.hidden||modal.open)return;
+ if(scrollY<hero.offsetHeight){
+  const title=$('#role');
+  title.textContent=roles[++role%roles.length];
+  title.getAnimations().forEach(a=>{a.cancel();a.play()});
+ }
+},3100);
+const gallery=$('.slider');
+setInterval(()=>{
+ const r=gallery.getBoundingClientRect();
+ if(!paused&&!document.hidden&&!modal.open&&r.top>0&&r.bottom<innerHeight&&!gallery.matches(':hover,:focus-within')&&!$('#tabs').matches(':focus-within'))render(1);
+},5500);
+hero.addEventListener('pointermove',e=>{
+ if(paused)return;
+ hero.style.setProperty('--dx',(0.5-e.clientX/innerWidth)*34+'px');
+ hero.style.setProperty('--dy',(0.5-e.clientY/innerHeight)*24+'px');
+});
+addEventListener('scroll',()=>{
+ if(paused)return;
+ hero.style.setProperty('--drift',Math.min(scrollY*.23,180)+'px');
+ $('#portfolio').style.setProperty('--offset',Math.round(scrollY*.16)+'px');
+},{passive:true});
