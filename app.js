@@ -56,13 +56,44 @@ const symbols=[
 ];
 let group='Projects',start=0;
 const modal=$('dialog');
-function artwork(item,i){
- if(item.file){
-  const pdf=item.file.startsWith('cert')?'sertifikasi.pdf':'prestasi.pdf';
-  const page=Number(item.file.match(/\d+/)[0])+1;
-  if(navigator.pdfViewerEnabled && innerWidth>760)return '<span class="paper"><object tabindex="-1" type="application/pdf" aria-label="'+item.title+'" data="'+pdf+'#page='+page+'&toolbar=0&navpanes=0&view=Fit">'+item.title+'</object></span>';
-  return '<div class="art" style="--accent:'+palette[i%6]+'"><em>'+item.desc.split(' · ')[0]+'</em>'+item.title+'</div>';
+// Reuse one PDF worker per document and limit the number of active canvases.
+const documents=new Map();
+function sourceFor(item){
+ const file=item.file.startsWith('cert')?'sertifikasi.pdf':'prestasi.pdf';
+ const page=Number(item.file.match(/\d+/)[0])+1;
+ return {file,page,href:file+'#page='+page};
+}
+async function preview(item,box){
+ const {file,page}=sourceFor(item);
+ try{
+  if(!documents.has(file)){
+   const job=import('./pdfjs/pdf.min.mjs').then(pdf=>{
+    pdf.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',document.baseURI).href;
+    return pdf.getDocument({url:file,isEvalSupported:false,useSystemFonts:true}).promise;
+   });
+   documents.set(file,job);
+   job.catch(()=>documents.delete(file));
+  }
+  const doc=await documents.get(file);
+  if(!box.isConnected)return;
+  const sheet=await doc.getPage(page);
+  if(!box.isConnected)return;
+  const size=sheet.getViewport({scale:1});
+  const viewport=sheet.getViewport({scale:Math.min(1050/size.width,800/size.height)});
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.ceil(viewport.width);
+  canvas.height=Math.ceil(viewport.height);
+  const task=sheet.render({canvas,viewport});
+  box.cancelPreview=()=>task.cancel();
+  await task.promise;
+  if(box.isConnected)box.replaceChildren(canvas);
+  sheet.cleanup();
+ }catch(error){
+  if(box.isConnected)box.textContent='Buka PDF · Halaman '+page;
  }
+}
+function artwork(item,i){
+ if(item.file)return '<span class="paper" aria-hidden="true">Memuat halaman '+sourceFor(item).page+'…</span>';
  if(item.repo)return '<img class="repo" alt="'+item.title+' · '+item.label+'" src="https://opengraph.githubassets.com/portfolio/amandapuja/'+item.repo+'">';
  if(!item.file)return '<div class="art project" style="--accent:'+palette[i%6]+'"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">'+symbols[i%6]+'</svg><em>'+item.label+'</em></div>';
  return '<div class="art" style="--accent:'+palette[i%6]+'"><em>'+item.label+'</em>'+item.title+'</div>';
@@ -89,32 +120,44 @@ function render(step=0){
    existing.tabIndex=offset<0||offset>(mobile?0:1)?-1:0;
    continue;
   }
-  const card=document.createElement('button');
+  const card=document.createElement(item.file?'a':'button');
   card.dataset.key=id;
   card.style.order=offset;
   card.className='card';
   if(offset<0||offset>(mobile?0:1))card.tabIndex=-1;
   card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>'+(item.file?'View PDF':'View Details')+' ↗</strong>';
-  card.onclick=()=>{
-    if(item.file){
-      const file=item.file.startsWith('cert')?'sertifikasi.pdf':'prestasi.pdf';
-      window.open(file+'#page='+(Number(item.file.match(/\d+/)[0])+1),'_blank','noopener');
-      return;
-    }
-    openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':'')+(item.file?.startsWith('cert')?'<a href="sertifikasi.pdf#page='+(Number(item.file.match(/\d+/)[0])+1)+'" target="_blank" rel="noopener">Lihat sertifikat asli ↗</a>':'')+(item.code?'<a href="https://www.dicoding.com/certificates/'+item.code+'" target="_blank" rel="noopener">Verifikasi di Dicoding ↗</a>':''));
-  };
+  if(item.file){
+   const {href,page}=sourceFor(item);
+   card.href=href;
+   card.rel="noopener";
+   card.target="_blank";
+   card.setAttribute('aria-label',item.title+' · Buka PDF halaman '+page);
+   preview(item,card.querySelector('.paper'));
+  }else{
+   card.onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':''));
+  }
   track.append(card);
  }
- for(const c of [...track.children])if(!keep.has(c.dataset.key))c.remove();
+ for(const c of [...track.children])if(!keep.has(c.dataset.key)){c.remove();c.querySelector('.paper')?.cancelPreview?.()}
  if(step && !matchMedia('(prefers-reduced-motion:reduce)').matches)
   track.animate([{transform:'translateX('+step*110+'px)'},{transform:'translateX(0)'}],{duration:390,easing:'ease-out'});
+ const active=items[start];
  $('#count').textContent=(start+1)+' / '+n;
+ const credit=$('#credit');
+ credit.replaceChildren();
+ if(active.code){
+  const a=document.createElement('a');
+  a.href='https://www.dicoding.com/certificates/'+active.code;
+  a.target='_blank';a.rel='noopener';a.textContent='Verifikasi di Dicoding ↗';
+  credit.append(a);
+ }
  for(const tab of $('#tabs').children) tab.setAttribute('aria-pressed',tab.textContent===group);
 }
 for(const [name,items] of Object.entries(groups)){
  for(const target of ['#tabs','.folders']){
   const b=document.createElement('button');
-  b.innerHTML=name;
+  b.textContent=name;
+  if(target==='#tabs')b.setAttribute('aria-label',name);
   if(target==='.folders'){
    const pics=name==='Projects'?['museum.webp','amanda.webp','mountain.webp']:name==='Certificates'?['museum.webp','mountain.webp','amanda.webp']:['amanda.webp','museum.webp','amanda.webp'];
    b.innerHTML=pics.map((pic,i)=>'<i aria-hidden="true" style="--pic:url('+pic+');--n:'+(i-1)+'">'+(name==='Projects'?'':items[i].title)+'</i>').join('')+'<strong><b>'+items.length+'</b>'+name+'</strong>';
@@ -123,15 +166,38 @@ for(const [name,items] of Object.entries(groups)){
   $(target).append(b);
  }
 }
+$('.slider').addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();
+ render(e.key==='ArrowLeft'?-1:1);
+ const current=[...$('#track').children].find(card=>card.style.order==='0');
+ current?.focus({preventScroll:true});
+});
 $('#prev').onclick=()=>render(-1);
 $('#next').onclick=()=>render(1);
 matchMedia('(max-width:760px)').onchange=()=>render();
-let x;
-$('#track').addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
-$('#track').addEventListener('touchend',e=>{
- const dx=x-e.changedTouches[0].clientX;
- if(Math.abs(dx)>50)render(Math.sign(dx));
-});
+let gesture=null, suppressTapUntil=0;
+const trackEl=$('#track');
+trackEl.addEventListener('touchstart',e=>{
+ const t=e.touches[0];
+ gesture=e.touches.length===1?{x:t.clientX,y:t.clientY}:null;
+ suppressTapUntil=0;
+},{passive:true});
+trackEl.addEventListener('touchcancel',()=>gesture=null);
+trackEl.addEventListener('touchend',e=>{
+ if(!gesture)return;
+ const t=e.changedTouches[0];
+ const dx=gesture.x-t.clientX,dy=gesture.y-t.clientY;
+ gesture=null;
+ if(Math.abs(dx)<45||Math.abs(dx)<1.3*Math.abs(dy))return;
+ suppressTapUntil=performance.now()+400;
+ render(Math.sign(dx));
+},{passive:true});
+trackEl.addEventListener('click',e=>{
+ if(e.detail && performance.now()<suppressTapUntil){
+  e.preventDefault();e.stopPropagation();
+ }
+},true);
 render();
 modal.onclose=()=>$('#detail').replaceChildren();
 $('#close').onclick=()=>modal.close();

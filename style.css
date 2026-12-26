@@ -124,10 +124,6 @@ h2{font-size:clamp(36px,4.1vw,70px);margin-bottom:48px}
 #tabs button:nth-child(3):before{content:'♕'}
 .card{width:min(500px,40vw);animation:slide .45s ease-out}
 .card img{aspect-ratio:1.42;object-fit:contain}
-.card:has(.scan){padding:0;overflow:hidden;position:relative}
-.card:has(.scan) :is(h3,p){display:none}
-.card:has(.scan) strong{position:absolute;bottom:12%;left:50%;translate:-50%;border-radius:9px;background:#0670eeed;color:white;padding:10px 17px;opacity:0;transition:.3s}
-.card:has(.scan):is(:hover,:focus-visible) strong{opacity:1}
 #detail img{max-height:62vh;object-fit:contain}
 #detail a{display:inline-block;margin:8px 16px 0 0}
 @keyframes slide{from{translate:var(--from) 0;opacity:.1}}
@@ -170,12 +166,14 @@ form button{width:100%;border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){#home,.zoom{height:auto}.zoom div{height:45vh}.history article{opacity:1!important}}
 
-.paper{display:block;aspect-ratio:1.42;width:100%;border-radius:10px;overflow:hidden}
-.paper object{display:block;width:100%;height:100%;border:0;pointer-events:none}
-.card:has(.paper){padding:12px;position:relative}
-.card:has(.paper) :is(h3,p){display:none}
-.card:has(.paper) strong{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);background:var(--blue);color:white;opacity:0;border-radius:10px;padding:10px 18px;transition:opacity .25s}
-.card:has(.paper):is(:hover,:focus-visible) strong{opacity:1}
+.paper{display:grid;place-items:center;aspect-ratio:1.42;overflow:hidden;border-radius:10px;background:#f0f3f8;color:#4c6078;font-size:14px}
+.paper canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+a.card{display:block;position:relative;padding:12px;font-size:14px;font-weight:bold;transition:box-shadow .25s}
+a.card:is(:hover,:focus-visible){box-shadow:0 9px 30px #21548644}
+a.card h3{margin:14px 8px 6px;font-size:17px}
+a.card p{height:auto;margin:0 8px 10px;line-height:1.5;min-height:3em}
+a.card strong{display:block;margin:0 8px 4px}
+#credit:not(:empty){margin-top:8px;color:#005fc8;font-weight:600;font-size:14px}
 .card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #detail article p{color:#333}
 #detail article:before{color:#1274e3}
@@ -234,3 +232,12 @@ time{color:#8fc4ff;font-size:12px}
  .pdf{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.collage{height:100svh}}
+
+a.card h3{white-space:normal;line-height:1.28;min-height:2.56em;overflow-wrap:anywhere}
+#track{touch-action:pan-y pinch-zoom}
+#tabs button:before{content:"";width:21px;height:21px;margin:0 auto 5px;background:currentColor;mask:var(--symbol) center/contain no-repeat}
+#tabs button:nth-child(1){--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m8 5-6 7 6 7M16 5l6 7-6 7M14 3l-4 18'/%3E%3C/svg%3E")}
+#tabs button:nth-child(2):before,#tabs button:nth-child(3):before{content:""}
+#tabs button:nth-child(2){--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='9' r='7'/%3E%3Cpath d='M8 15 6 22l6-3 6 3-2-7'/%3E%3C/svg%3E")}
+#tabs button:nth-child(3){--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 5 6M18 5h4q0 7-5 6M12 14v6M6 21h12'/%3E%3C/svg%3E")}
+@media(max-width:760px){#portfolio{padding-top:105px}#tabs{margin-bottom:26px}a.card h3{font-size:16px}}
