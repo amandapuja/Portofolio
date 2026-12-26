@@ -1,5 +1,5 @@
 // Vercel Node function. Only the comment feed is readable.
-const endpoint=process.env.PORTFOLIO_SCRIPT_URL||'https://script.google.com/macros/s/AKfycbz-g9mnzr26H0Zc_CdRX4JgB-EqlZHa9i8H_3QnRiyglJhpMgRUaxBfHad3Wa5qsijF/exec';
+const endpoint=process.env.PORTFOLIO_SCRIPT_URL||'https://script.google.com/macros/s/AKfycby1Sc4fC4ZcciGmog3f74JocW0E1lvwD5J9sFlNCjZsr6gngPCWDVhjplOIzzt-SXSP/exec';
 const limits=new Map();
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
