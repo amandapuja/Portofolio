@@ -43,6 +43,7 @@ const awards = [
  ['Juara 2 Line Follower Analog','Kejuaraan Robotika Nasional · 2024'],
  ['Juara 2 Cyber Security','LKS SMK Provinsi Jawa Timur · 2024']
 ].map(([title,desc],i)=>({title,desc,label:'Award',file:'award'+i}));
+certificates.sort((a,b)=>Number(!a.code)-Number(!b.code));
 const groups={Projects:projects,Certificates:certificates,Awards:awards};
 const palette=['#06ac88','#3398ef','#8158ff','#d05945','#eb9f26','#078cc2'];
 const symbols=[
@@ -56,7 +57,11 @@ const symbols=[
 let group='Projects',start=0;
 const modal=$('dialog');
 function artwork(item,i){
- if(item.file?.startsWith('cert'))return '<div class="art certification" style="--accent:'+palette[i%6]+'"><em>'+item.desc.split(' · ')[0]+'</em>'+item.title+'</div>';
+ if(item.file?.startsWith('cert')){
+  const page=Number(item.file.slice(4))+1;
+  if(navigator.pdfViewerEnabled && innerWidth>760)return '<span class="paper"><object tabindex="-1" type="application/pdf" aria-label="'+item.title+'" data="sertifikasi.pdf#page='+page+'&toolbar=0&navpanes=0&view=Fit">'+item.title+'</object></span>';
+  return '<div class="art" style="--accent:'+palette[i%6]+'"><em>'+item.desc.split(' · ')[0]+'</em>'+item.title+'</div>';
+ }
  if(item.repo)return '<img class="repo" alt="'+item.title+' · '+item.label+'" src="https://opengraph.githubassets.com/portfolio/amandapuja/'+item.repo+'">';
  if(!item.file)return '<div class="art project" style="--accent:'+palette[i%6]+'"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">'+symbols[i%6]+'</svg><em>'+item.label+'</em></div>';
  return '<div class="art" style="--accent:'+palette[i%6]+'"><em>'+item.label+'</em>'+item.title+'</div>';
@@ -72,23 +77,40 @@ function render(step=0){
  const mobile=matchMedia('(max-width:760px)').matches;
  const track=$('#track');
  track.style.setProperty('--from',step<0?'-150px':'150px');
- track.replaceChildren();
+ const keep=new Set();
  for(let offset=-1;offset<(mobile?2:3);offset++){
   const i=(start+offset+n)%n, item=items[i];
+  const id=group+'-'+i;
+  keep.add(id);
+  const existing=track.querySelector('[data-key="'+id+'"]');
+  if(existing){
+   existing.style.order=offset;
+   existing.tabIndex=offset<0||offset>(mobile?0:1)?-1:0;
+   continue;
+  }
   const card=document.createElement('button');
+  card.dataset.key=id;
+  card.style.order=offset;
   card.className='card';
   if(offset<0||offset>(mobile?0:1))card.tabIndex=-1;
   card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>'+(item.file?.startsWith('cert')?'Lihat sertifikat':'View Details')+' ↗</strong>';
-  card.onclick=()=>openDetail((item.file?.startsWith('cert') && navigator.pdfViewerEnabled && !mobile?'<object type="application/pdf" data="sertifikasi.pdf#page='+(Number(item.file.slice(4))+1)+'&view=Fit&toolbar=0" aria-label="Pratinjau sertifikat"></object>':artwork(item,i))+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':'')+(item.file?.startsWith('cert')?'<a href="sertifikasi.pdf#page='+(Number(item.file.slice(4))+1)+'" target="_blank" rel="noopener">Lihat sertifikat asli ↗</a>':'')+(item.code?'<a href="https://www.dicoding.com/certificates/'+item.code+'" target="_blank" rel="noopener">Verifikasi di Dicoding ↗</a>':''));
+  card.onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':'')+(item.file?.startsWith('cert')?'<a href="sertifikasi.pdf#page='+(Number(item.file.slice(4))+1)+'" target="_blank" rel="noopener">Lihat sertifikat asli ↗</a>':'')+(item.code?'<a href="https://www.dicoding.com/certificates/'+item.code+'" target="_blank" rel="noopener">Verifikasi di Dicoding ↗</a>':''));
   track.append(card);
  }
+ for(const c of [...track.children])if(!keep.has(c.dataset.key))c.remove();
+ if(step && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+  track.animate([{transform:'translateX('+step*110+'px)'},{transform:'translateX(0)'}],{duration:390,easing:'ease-out'});
  $('#count').textContent=(start+1)+' / '+n;
  for(const tab of $('#tabs').children) tab.setAttribute('aria-pressed',tab.textContent===group);
 }
 for(const [name,items] of Object.entries(groups)){
  for(const target of ['#tabs','.folders']){
   const b=document.createElement('button');
-  b.innerHTML=name+(target==='.folders'?'<b>'+items.length+'</b>':'');
+  b.innerHTML=name;
+  if(target==='.folders'){
+   const pics=name==='Projects'?['museum.webp','amanda.webp','mountain.webp']:name==='Certificates'?['museum.webp','mountain.webp','amanda.webp']:['amanda.webp','museum.webp','amanda.webp'];
+   b.innerHTML=pics.map((pic,i)=>'<i aria-hidden="true" style="--pic:url('+pic+');--n:'+(i-1)+'">'+(name==='Projects'?'':items[i].title)+'</i>').join('')+'<strong><b>'+items.length+'</b>'+name+'</strong>';
+  }
   b.onclick=()=>{group=name;start=0;render();if(target==='.folders')location.hash='portfolio'};
   $(target).append(b);
  }
@@ -103,6 +125,7 @@ $('#track').addEventListener('touchend',e=>{
  if(Math.abs(dx)>50)render(Math.sign(dx));
 });
 render();
+modal.onclose=()=>$('#detail').replaceChildren();
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 $('#cv').onclick=()=>{
@@ -114,63 +137,78 @@ $('form').onsubmit=e=>{
  const data=new FormData(e.target);
  location.href='mailto:azxmand1506@gmail.com?subject='+encodeURIComponent('Portofolio — '+data.get('sender'))+'&body='+encodeURIComponent(data.get('message'));
 };
-const observer=new IntersectionObserver(entries=>{
- for(const entry of entries)if(entry.isIntersecting){
-  document.querySelectorAll('nav a:not(.brand)').forEach(a=>a.classList.toggle('active',a.hash==='#'+entry.target.id));
- }
-},{rootMargin:'-42% 0px -42%'});
-document.querySelectorAll('main> *').forEach(el=>observer.observe(el));
-for(let i=0;i<38;i++){
- const dot=document.createElement('i');
- dot.style.cssText='left:'+Math.random()*100+'%;top:'+(35+Math.random()*65)+'%;animation-delay:-'+Math.random()*10+'s';
- $('header').append(dot);
-}
+
 document.addEventListener('error',e=>{
  if(e.target.matches?.('img.repo')){
   const item=projects.find(p=>p.repo&&e.target.src.endsWith('/'+p.repo));
   if(item)e.target.outerHTML=artwork({...item,repo:null},projects.indexOf(item));
  }
 },true);
-const skills=['Linux','MikroTik','Python','Flask','IoT','Arduino','Laravel','Flutter','Wireshark'];
-$('.ribbon').innerHTML=('<div>'+skills.map(s=>s+'<b>✦</b>').join('')+'</div>').repeat(2);
-const reveal=new IntersectionObserver(entries=>{
- for(const e of entries)if(e.isIntersecting){
-  e.target.classList.add('reveal');
-  reveal.unobserve(e.target);
- }
-},{threshold:.12});
-document.querySelectorAll('h2,.bio>div,article,.folders,form').forEach(el=>reveal.observe(el));
-const hero=$('header'), roles=['Information Technology Student','Cyber Security Enthusiast','Linux System Administrator','Computer & Network Engineer'];
-let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,role=0;
-function syncMotion(){
- document.body.classList.toggle('paused',paused);
- const b=$('.pause');
- b.textContent=paused?'▶':'Ⅱ';
- b.title=paused?'Putar animasi':'Jeda animasi';
- b.setAttribute('aria-label',b.title);
+$('.portrait').onclick=()=>openDetail('<img src="amanda.webp" alt="Amanda Puja Nur Aini">');
+for(let i=0;i<31;i++){
+ const star=document.createElement('i');
+ star.style.cssText='--x:'+Math.random()*100+'%;--y:'+Math.random()*38+'%;animation-delay:-'+Math.random()*6+'s';
+ $('.summit').append(star);
 }
-syncMotion();
-$('.pause').onclick=()=>{paused=!paused;syncMotion()};
-setInterval(()=>{
- if(paused||document.hidden||modal.open)return;
- if(scrollY<hero.offsetHeight){
-  const title=$('#role');
-  title.textContent=roles[++role%roles.length];
-  title.getAnimations().forEach(a=>{a.cancel();a.play()});
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const appear=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  entry.target.classList.add('reveal');
+  appear.unobserve(entry.target);
  }
-},3100);
-const gallery=$('.slider');
-setInterval(()=>{
- const r=gallery.getBoundingClientRect();
- if(!paused&&!document.hidden&&!modal.open&&r.top>0&&r.bottom<innerHeight&&!gallery.matches(':hover,:focus-within')&&!$('#tabs').matches(':focus-within'))render(1);
-},5500);
-hero.addEventListener('pointermove',e=>{
- if(paused)return;
- hero.style.setProperty('--dx',(0.5-e.clientX/innerWidth)*34+'px');
- hero.style.setProperty('--dy',(0.5-e.clientY/innerHeight)*24+'px');
-});
-addEventListener('scroll',()=>{
- if(paused)return;
- hero.style.setProperty('--drift',Math.min(scrollY*.23,180)+'px');
- $('#portfolio').style.setProperty('--offset',Math.round(scrollY*.16)+'px');
-},{passive:true});
+},{threshold:.14});
+document.querySelectorAll('h2,.hello,.summary,.history>div,form,#contact .bio>div').forEach(el=>appear.observe(el));
+const photos=[
+ ['museum.webp',13,46,17,-10],['museum.webp',31,24,21,7],
+ ['amanda.webp',48,61,19,-6],['amanda.webp',66,28,21,9],
+ ['museum.webp',84,57,22,-9],['mountain.webp',26,78,18,6]
+];
+const collage=$('.collage');
+for(const [src,x,y,w,r] of photos){
+ const img=new Image();
+ img.loading='lazy';img.alt='';img.src=src;
+ img.style.cssText='--left:'+x+'%;--top:'+y+'%;--w:'+w+'%;--r:'+r+'deg';
+ collage.append(img);
+}
+const nav=$('nav'),sprite=$('.sprite'),links=[...nav.querySelectorAll('a')];
+const sections=links.map(a=>$(a.hash));
+function follow(a){sprite.style.transform='translateX('+(a.offsetLeft+(a.offsetWidth-sprite.offsetWidth)/2)+'px)'}
+links.forEach(a=>a.onpointerenter=()=>follow(a));
+nav.onpointerleave=()=>follow($('nav .active')||links[0]);
+const clamp=v=>Math.min(1,Math.max(0,v));
+function progress(el){return clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-innerHeight))}
+const home=$('#home'),trees=$('.trees'),title=$('h1'),zoom=$('.zoom'),zoomText=$('.zoom b');
+const timelines=[...document.querySelectorAll('.history>div')].map(el=>[...el.querySelectorAll('article')]);
+let frame;
+function paint(){
+ frame=0;
+ const vh=innerHeight;
+ let active=0;
+ sections.forEach((el,i)=>{if(el.getBoundingClientRect().top<vh*.48)active=i});
+ const z=reduced.matches?0:progress(zoom);
+ if(z>.3)active=Math.max(active,2);
+ links.forEach((a,i)=>a.classList.toggle('active',i===active));
+ if(!nav.matches(':hover')||!sprite.style.transform)follow(links[active]);
+ nav.classList.toggle('light',z>.87||sections[2].getBoundingClientRect().top<vh*.15);
+ const p=reduced.matches?0:progress(home);
+ trees.style.transform='scale('+(1+p*2.1)+')';
+ trees.style.opacity=1-clamp((p-.22)*3);
+ title.style.opacity=clamp((p-.14)*3);
+ title.style.transform='translateY('+(1-p)*18+'vh)';
+ zoomText.style.transform='rotate('+(-6*z)+'deg) scale('+Math.pow(34,z*z)+')';
+ zoom.style.setProperty('--wash',clamp((z-.69)*4.5));
+ for(const rows of timelines){
+  const distances=rows.map(el=>Math.abs(el.getBoundingClientRect().top-vh*.42));
+  const current=distances.indexOf(Math.min(...distances));
+  rows.forEach((row,i)=>row.classList.toggle('current',i===current));
+ }
+ const delta=(collage.getBoundingClientRect().top+collage.offsetHeight/2-vh/2)/vh;
+ for(const [i,img] of [...collage.children].entries()){
+  img.style.translate=reduced.matches?'none':'0 '+delta*(i%2?140:-140)+'px';
+ }
+}
+function requestPaint(){if(!frame)frame=requestAnimationFrame(paint)}
+addEventListener('scroll',requestPaint,{passive:true});
+addEventListener('resize',requestPaint);
+addEventListener('load',requestPaint);
+paint();
