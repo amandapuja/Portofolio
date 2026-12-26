@@ -2,7 +2,6 @@
 const q=s=>document.querySelector(s), entries=q('#entries'),more=q('#more'),file=q('.upload input');
 let offset=0,request=0;
 const api='/api/portfolio';
-const email='azxmand1506@gmail.com';
 const offline='Layanan belum terhubung. Coba lagi nanti.';
 async function call(url,options){
  const response=await fetch(url,options);
@@ -39,15 +38,6 @@ async function read(reset=true){
   offset+=data.list.length;more.hidden=offset>=data.total;more.textContent='Muat lainnya';
  }catch(error){
   if(id!==request)return;
-  if(error.message===offline){
-   entries.textContent='Komentar publik belum diaktifkan.';
-   more.hidden=true;
-   q('#commentForm button').disabled=true;
-   q('#commentForm output').textContent='Komentar belum dibuka. Silakan hubungi saya melalui email.';
-   q('#emailForm button').lastChild.textContent=' Buka aplikasi email';
-   q('#emailForm').dataset.direct='yes';
-   return;
-  }
   if(reset)entries.textContent='Komentar belum bisa dimuat.';
   more.hidden=false;more.textContent='Coba lagi';
  }finally{if(id===request)more.disabled=false}
@@ -71,25 +61,16 @@ for(const form of document.querySelectorAll('.connect form')){
   const data=new FormData(form);
   const name=data.get('name').trim(),message=data.get('message').trim();
   if(!name||!message){out.textContent='Lengkapi nama dan isi pesan.';return}
-  if(mail&&form.dataset.direct){
-   location.href='mailto:'+email+'?subject='+encodeURIComponent('Portofolio — '+name)+'&body='+encodeURIComponent(message+'\n\n'+name+' · '+data.get('email'));
-   out.textContent='Lanjutkan pengiriman di aplikasi email Anda.';
-   return;
-  }
   btn.disabled=true;out.textContent='Mengirim…';
   try{
    const payload=mail?{type:'mail',name,message,email:data.get('email').trim()}:{type:'comment',name,message,photo:await avatar(file.files[0])};
    const result=await call(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
    if(!result.ok)throw Error(offline);
-   out.textContent=mail?(result.savedOnly?'Pesan tersimpan di dashboard Amanda. Notifikasi email belum terkirim.':'Pesan terkirim ke email Amanda.'):'Komentar kamu sudah tampil.';
+   out.textContent=mail?(result.savedOnly?'Pesan tersimpan di dashboard Amanda. Notifikasi email belum terkirim.':'Pesan terkirim ke email Amanda.'):'Komentar tersimpan.';
    form.reset();if(!mail){file.onchange();await read()}
   }catch(err){
    out.textContent=err.message||offline;
-   if(mail){
-    const link=element('a','Buka aplikasi email ↗');
-    link.href='mailto:'+email+'?subject='+encodeURIComponent('Portofolio — '+name)+'&body='+encodeURIComponent(message+'\n\n'+name+' · '+data.get('email'));
-    out.append(link);
-   }
+
   }finally{btn.disabled=false}
  };
 }
