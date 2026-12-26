@@ -52,20 +52,19 @@ const certificates = [
  [6,'Belajar Dasar Data Science','4 Juni 2026','L4PQ9J4OOPO1'],
  [20,'Memulai Pemrograman dengan Python','4 Juni 2026','07Z67E86JPQR']
 ].map(([id,title,date,code])=>({title,desc:code?'Dicoding Indonesia · '+date:date,label:'Certificate',code,file:'cert'+id}));
+// Keep in the exact page order of the revised awards PDF.
 const awards = [
  ['Juara 2 LKCT','Electrical and Computer Competition 2026 · Universitas Udayana'],
  ['Juara 1 Mini Hackathon','Exploration Batch 3 · Garuda Spark dan Jagoan Hosting'],
  ['Juara 2 Supernature XII','Tim SpeedWin · Desember 2025'],
- ['Gold Award','Hong Kong International Computational Olympiad · 2024'],
  ['Juara 1 Jaringan Komputer','Teknokrat Computer Competition · 2023'],
- ['Juara 1 Capture the Flag','HOLOGY 7.0 · 2024'],
- ['Juara 1 Artificial Intelligence','LKS SMK Provinsi Jawa Timur · 2023'],
  ['Juara 1 ELMA','Universitas Islam Malang · 2023'],
  ['Juara 1 Robot Underwater Senior','Wonderful Indonesia Robot Challenge · 2024'],
- ['Juara 2 Agribisnis','Festival Inovasi dan Kewirausahaan Siswa Nasional · 2024'],
+ ['Finalis FIKSI','Agribisnis, Agroteknologi dan Kemaritiman · 2024'],
  ['Juara 2 NAITC','National Airlangga Innovation Technology Competition · 2024'],
  ['Juara 2 Line Follower Analog','Kejuaraan Robotika Nasional · 2024'],
- ['Juara 2 Cyber Security','LKS SMK Provinsi Jawa Timur · 2024']
+ ['Finalis Cyber Security','LKS SMK Provinsi Jawa Timur · 2024'],
+ ['Juara 1 Lomba Paper','Navigation 2026 · Teknik Geomatika']
 ].map(([title,desc],i)=>({title,desc,label:'Award',file:'award'+i}));
 certificates.sort((a,b)=>Number(!a.code)-Number(!b.code));
 const groups={Projects:projects,Certificates:certificates,Awards:awards};
@@ -83,7 +82,7 @@ const modal=$('dialog');
 // Reuse one PDF worker per document and limit the number of active canvases.
 const documents=new Map();
 function sourceFor(item){
- const file=item.file.startsWith('cert')?'sertifikasi.pdf':'prestasi.pdf';
+ const file=item.file.startsWith('cert')?'sertifikasi.pdf':'prestasi.pdf?rev=cf6a7aa';
  const page=Number(item.file.match(/\d+/)[0])+1;
  return {file,page,href:file+'#page='+page};
 }
@@ -134,6 +133,7 @@ function render(step=0){
  start=(start+step+n)%n;
  const mobile=matchMedia('(max-width:760px)').matches;
  const track=$('#track');
+ $('#portfolio').classList.toggle('documents',group!=='Projects');
  track.style.setProperty('--from',step<0?'-150px':'150px');
  const keep=new Set();
  for(let offset=-1;offset<(mobile?2:3);offset++){
@@ -151,13 +151,13 @@ function render(step=0){
   card.style.order=offset;
   card.className='card';
   if(offset<0||offset>(mobile?0:1))card.tabIndex=-1;
-  card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>'+(item.file?'View PDF':'View Details')+' ↗</strong>';
+  card.innerHTML=artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p><strong>'+(item.file?'View Certificate':'View Details')+' ↗</strong>';
   if(item.file){
    const {href,page}=sourceFor(item);
    card.href=href;
    card.rel="noopener";
    card.target="_blank";
-   card.setAttribute('aria-label',item.title+' · Buka PDF halaman '+page);
+   card.setAttribute('aria-label',item.title+' · '+item.desc+' · Buka PDF halaman '+page);
    preview(item,card.querySelector('.paper'));
   }else{
    card.onclick=()=>openDetail(artwork(item,i)+'<h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(item.repo?'<a href="https://github.com/amandapuja/'+item.repo+'" target="_blank" rel="noopener">Lihat proyek di GitHub ↗</a>':''));
@@ -167,7 +167,7 @@ function render(step=0){
  }
  for(const c of [...track.children])if(!keep.has(c.dataset.key)){c.remove();c.querySelector('.paper')?.cancelPreview?.()}
  if(step && !matchMedia('(prefers-reduced-motion:reduce)').matches)
-  track.animate([{transform:'translateX('+step*110+'px)'},{transform:'translateX(0)'}],{duration:390,easing:'ease-out'});
+  track.animate([{transform:'translateX('+step*110+'px)'},{transform:'translateX(0)'}],{duration:480,easing:'cubic-bezier(.22,.78,.18,1)'});
  const active=items[start];
  $('#count').textContent=(start+1)+' / '+n;
  const credit=$('#credit');
@@ -265,19 +265,24 @@ const appear=new IntersectionObserver(entries=>{
  }
 },{threshold:.14});
 document.querySelectorAll('h2,.hello,.summary,.history>div,form,#contact .bio>div').forEach(el=>appear.observe(el));
+// Screen coordinates at the middle of the camera move, then entry and exit times.
 const photos=[
- ['museum.webp',14,44,18,-9],
- [projects[1],37,24,24,6],
- [awards[0],79,30,24,-7],
- [certificates[0],26,75,23,6],
- [projects[3],76,73,25,9],
- ['amanda.webp',51,54,19,-4]
+ [awards[10], 79, 51, 20, 4, .02,.56],
+ ['museum.webp', 26, 71, 17,-5, .00,.62],
+ ['amanda.webp',53, 30, 15, 7, .04,.66],
+ [projects[1], 30, 46, 13, 9, .11,.71],
+ [awards[0], 62, 70, 14,-8, .09,.75],
+ [certificates[0], 73, 36, 14,-5, .19,.80],
+ [projects[3], 43, 34, 12,-6, .21,.86],
+ [awards[1],46,64,11,5,.24,.92],
+ [awards[2],64,53,10,8,.29,.99]
 ];
 const collage=$('.collage'), depthLayer=$('.depth');
-for(const [source,x,y,w,r] of photos){
+const tiles=photos.map(([source,x,y,w,r],i)=>{
  const tile=document.createElement('div');
  tile.className='photo';
- tile.style.cssText='--left:'+x+'%;--top:'+y+'%;--w:'+w+'%;--r:'+r+'deg';
+ tile.style.setProperty('--w',w+'%');
+ tile.style.zIndex=photos.length-i;
  if(typeof source==='string'){
   const img=new Image();img.loading='lazy';img.alt='';img.src=source;
   tile.append(img);
@@ -286,7 +291,8 @@ for(const [source,x,y,w,r] of photos){
   if(source.file)tile.querySelector('.paper').dataset.file=source.file;
  }
  depthLayer.append(tile);
-}
+ return tile;
+});
 loadNearby.observe(collage);
 const nav=$('nav'),sprite=$('.sprite'),links=[...nav.querySelectorAll('a')];
 const sections=links.map(a=>$(a.hash));
@@ -325,15 +331,28 @@ function paint(){
   const current=distances.indexOf(Math.min(...distances));
   rows.forEach((row,i)=>row.classList.toggle('current',i===current));
  }
- // One non-overlapping scroll interval per photo. Reversing scroll restores them.
- const sequence=reduced.matches?0:progress(collage)*photos.length;
- for(let i=0;i<photos.length;i++){
-  const tile=depthLayer.children[i],t=ease(sequence-i);
-  const [src,x,y,w,rotation]=photos[i];
-  tile.style.transform='translate(-50%,-50%) translate('+((50-x)*t)+'vw,'+((50-y)*t)+'svh) rotate('+(rotation*(1-t))+'deg) scale('+(1-.96*t)+')';
-  tile.style.opacity=1-ease((t-.46)/.54);
-  tile.style.zIndex=t>0?1:2;
+ // A reversible perspective push. Near cards pass the camera first.
+ const bounds=collage.getBoundingClientRect();
+ const narrow=innerWidth<760;
+ const travel=reduced.matches ? .43 : clamp((vh*.63-bounds.top)/(bounds.height-vh*.29));
+ if(bounds.top<vh*1.15&&bounds.bottom>-vh*.15){
+  tiles.forEach((tile,i)=>{
+   const [,x,y,w,r,entry,exit]=photos[i];
+   const enter=ease((travel-entry)/.14);
+   const pass=clamp((travel-.43)/(exit-.43));
+   const fade=ease((travel-exit+.105)/.105);
+   const approach=clamp((travel-entry)/(.43-entry));
+   const zoom=.42+.58*approach+1.18*pass*pass;
+   const dx=(x-50)*(narrow?1.17:1);
+   const dy=(y-50)*(narrow?1.4:1);
+   const spread=.48+.52*approach+1.36*pass*pass;
+   tile.style.transform='translate(-50%,-50%) translate('+dx*spread+'vw,'+dy*spread+'svh) scale('+zoom+') rotate('+r+'deg)';
+   tile.style.opacity=enter*(1-fade);
+  });
  }
+ const contactTop=sections[3].getBoundingClientRect().top;
+ const reveal=reduced.matches?1:ease((vh-contactTop)/(vh*.48));
+ sections[3].style.setProperty('--entry',reveal);
 }
 function requestPaint(){if(!frame)frame=requestAnimationFrame(paint)}
 addEventListener('scroll',requestPaint,{passive:true});

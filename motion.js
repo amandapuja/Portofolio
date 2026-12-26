@@ -57,54 +57,82 @@
  });
 })();
 
-// Draw drifting contour lines. The pointer displaces nearby line segments.
+// Animated contour map. Sample a continuous height field and trace each level.
 (()=>{
  const canvas=document.querySelector('#rings'),ctx=canvas.getContext('2d');
- let w,h,paths=[],px=-900,py=-900,tx=-900,ty=-900,anim=0;
+ const step=9, interval=.38;
+ let cols,rows,field,px=-999,py=-999,tx=-999,ty=-999,raf=0,last=0,t=0;
  function resize(){
-  const scale=Math.min(1.5,devicePixelRatio);
-  w=innerWidth;h=innerHeight;canvas.width=w*scale;canvas.height=h*scale;
-  ctx.setTransform(scale,0,0,scale,0,0);
-  paths=[];
-  const gap=w<700?255:380;
-  for(let row=0;row<=Math.ceil(h/gap);row++){
-   for(let col=-1;col<=Math.ceil(w/gap);col++){
-    const a=col*gap+(row%2)*gap*.5+80,b=row*gap+40*Math.sin(col*4+row);
-    for(let n=1;n<11;n++){
-     const points=[];
-     for(let k=0;k<96;k++){
-      const t=k*Math.PI/48;
-      const r=gap*(n+.3)*.043*(1+.12*Math.sin(3*t+row)+.08*Math.cos(5*t+col+n*.1));
-      points.push([a+Math.cos(t)*r,b+Math.sin(t)*r*.96]);
+  const dpr=Math.min(1.6,devicePixelRatio);
+  canvas.width=Math.ceil(innerWidth*dpr);canvas.height=Math.ceil(innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  cols=Math.ceil(innerWidth/step)+1;rows=Math.ceil(innerHeight/step)+1;
+  field=new Float32Array(cols*rows);
+  last=0;schedule();
+ }
+ function sample(){
+  const sin=Math.sin,cos=Math.cos,scale=innerWidth<700?1.28:1;
+  for(let row=0;row<rows;row++){
+   const v=row*step;
+   for(let col=0;col<cols;col++){
+    const u=col*step,dx=u-px,dy=v-py;
+    const influence=Math.max(0,1-(dx*dx+dy*dy)/52000);
+    const x=(u-dx*influence*influence*.47)*scale;
+    const y=(v-dy*influence*influence*.47)*scale;
+    const a=x*.014+.55*sin(y*.021+t*.7)+.24*cos((x+y)*.027+t);
+    const b=y*.016+.49*sin(x*.018-t*.8)+.2*cos((y-x)*.034-t*.55);
+    field[row*cols+col]=sin(a+t)*.84+cos(b-t*.63)*.78
+      +.42*sin(a*1.6+b*.83+t*.6)+.29*cos(b*1.82-a*.62-t)
+      +.12*sin(x*.042+y*.021+t*.73)*cos(y*.042-t);
+   }
+  }
+ }
+ function trace(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  ctx.lineWidth=.92;ctx.lineJoin='round';ctx.lineCap='round';
+  const paths=[new Path2D(),new Path2D()];
+  for(let row=0;row<rows-1;row++){
+   for(let col=0;col<cols-1;col++){
+    const i=row*cols+col,x=col*step,y=row*step;
+    const a=field[i],b=field[i+1],c=field[i+1+cols],d=field[i+cols];
+    const stop=Math.max(a,b,c,d);
+    for(let n=Math.ceil(Math.min(a,b,c,d)/interval);n*interval<stop;n++){
+     const level=n*interval, path=paths[n%4===0?1:0];
+     let active=false;
+     function hit(u,v){
+      if(active)path.lineTo(u,v);else path.moveTo(u,v);
+      active=!active;
      }
-     paths.push(points);
+     if((a>level)!==(b>level))hit(x+step*(level-a)/(b-a),y);
+     if((b>level)!==(c>level))hit(x+step,y+step*(level-b)/(c-b));
+     if((c>level)!==(d>level))hit(x+step*(level-d)/(c-d),y+step);
+     if((d>level)!==(a>level))hit(x,y+step*(level-a)/(d-a));
     }
    }
   }
-  schedule();
+  const light=document.querySelector('nav').classList.contains('light');
+  ctx.strokeStyle=light?'rgba(47,57,65,.093)':'rgba(146,167,194,.105)';ctx.stroke(paths[0]);
+  ctx.strokeStyle=light?'rgba(47,57,65,.17)':'rgba(146,167,194,.16)';ctx.stroke(paths[1]);
  }
- function draw(){
-  anim=0;px+=(tx-px)*.16;py+=(ty-py)*.16;
-  ctx.clearRect(0,0,w,h);ctx.lineWidth=.9;
-  ctx.strokeStyle='rgba(130,151,172,.18)';ctx.beginPath();
-  for(const points of paths){
-   for(let i=0;i<points.length;i++){
-    const [x,y]=points[i],dx=x-px,dy=y-py;
-    const f=Math.max(0,1-(dx*dx+dy*dy)/49000)**3;
-    const u=x+dx*f*.92,v=y+dy*f*.92;
-    if(i)ctx.lineTo(u,v);else ctx.moveTo(u,v);
-   }
-   ctx.closePath();
+ function tick(now){
+  raf=0;
+  if(document.hidden)return;
+  if(!last||now-last>=32){
+   const elapsed=last?Math.min(now-last,64):0;last=now;
+   if(!reduced.matches)t+=elapsed*.00044;
+   px+=(tx-px)*.24;py+=(ty-py)*.24;
+   if(scrollY>innerHeight*.8||!elapsed){sample();trace()}
   }
-  ctx.stroke();
-  if(Math.abs(tx-px)+Math.abs(ty-py)>.6)schedule();
+  if(!reduced.matches)schedule();
  }
- function schedule(){if(!anim)anim=requestAnimationFrame(draw)}
+ function schedule(){if(!raf)raf=requestAnimationFrame(tick)}
  addEventListener('pointermove',e=>{
   if(reduced.matches)return;
   tx=e.clientX;ty=e.clientY;
   if(px<0){px=tx;py=ty}
-  schedule();
  },{passive:true});
- addEventListener('resize',resize);resize();
+ addEventListener('resize',resize);
+ document.addEventListener('visibilitychange',schedule);
+ reduced.addEventListener('change',resize);
+ resize();
 })();
