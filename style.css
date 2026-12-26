@@ -442,3 +442,23 @@ body:has(dialog[open]){overflow:hidden}
  .viewer>div{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.collage{height:100svh}}
+
+#experience{scroll-margin-top:110px;--axis:21px}
+.history .work article{padding:18px 0 20px 59px;line-height:1.4;transform:none}
+.history .work article+article{border-top:1px solid #ffffff24}
+.history .work article:before,.history .work article:not(:last-child):after{display:none}
+.history .work .mark{left:0;top:18px}
+.history .work article .meta{font-size:13px;color:#c3cedc}
+.roles{list-style:none;padding:0;margin:16px 0 0}
+.roles li{position:relative;font-size:14px;line-height:1.45}
+.roles time{display:block;margin-top:4px}
+.roles li:not(:last-child){padding-bottom:20px}
+.roles li:before,.roles li:not(:last-child):after{position:absolute;content:"";left:calc(var(--axis) - 59px);transform:translateX(-50%);background:#a9b8cb}
+.roles li:before{top:6px;width:8px;height:8px;border-radius:50%}
+.roles li:not(:last-child):after{top:20px;bottom:0;width:2px;opacity:.4}
+@media(max-width:760px){
+ #experience{--axis:18px}
+ .history .work .mark{width:36px;height:36px}
+ .history .work article{padding-left:48px}
+ .roles li:before,.roles li:not(:last-child):after{left:calc(var(--axis) - 48px)}
+}
