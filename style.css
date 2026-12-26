@@ -443,25 +443,16 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.collage{height:100svh}}
 
-#experience{scroll-margin-top:110px;--axis:21px}
-.history .work article{padding:18px 0 20px 59px;line-height:1.4;transform:none}
-.history .work article+article{border-top:1px solid #ffffff24}
-.history .work article:before,.history .work article:not(:last-child):after{display:none}
-.history .work .mark{left:0;top:18px}
+#experience{scroll-margin-top:110px}
 .history .work article .meta{font-size:13px;color:#c3cedc}
-.roles{list-style:none;padding:0;margin:16px 0 0}
+.roles{list-style:none;padding:0;margin:8px 0 0;padding-left:40px}
 .roles li{position:relative;font-size:14px;line-height:1.45}
 .roles time{display:block;margin-top:4px}
 .roles li:not(:last-child){padding-bottom:20px}
-.roles li:before,.roles li:not(:last-child):after{position:absolute;content:"";left:calc(var(--axis) - 59px);transform:translateX(-50%);background:#a9b8cb}
+.roles li:before,.roles li:not(:last-child):after{position:absolute;content:"";left:-21px;transform:translateX(-50%);background:#a9b8cb}
 .roles li:before{top:6px;width:8px;height:8px;border-radius:50%}
 .roles li:not(:last-child):after{top:20px;bottom:0;width:2px;opacity:.4}
-@media(max-width:760px){
- #experience{--axis:18px}
- .history .work .mark{width:36px;height:36px}
- .history .work article{padding-left:48px}
- .roles li:before,.roles li:not(:last-child):after{left:calc(var(--axis) - 48px)}
-}
+
 
 /* Independent Education and Experience timelines */
 .history>div:first-child{position:static}
@@ -475,10 +466,32 @@ body:has(dialog[open]){overflow:hidden}
 .history .timeline article,.history .timeline article:not(.current){
  opacity:1!important;transform:none;padding:16px 0 18px 62px;min-height:118px;
 }
-.history .work .timeline article{padding-left:112px;border:0}
-.history .timeline .mark{left:56px;top:14px}
+.history .timeline{container-type:inline-size}
+.history .timeline article{
+ counter-increment:item;overflow-wrap:anywhere;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px 11px;align-items:center;align-content:start;line-height:1.35
+}
+.history .timeline .mark{position:relative;inset:auto;width:38px;height:38px;grid-area:1/1}
+.history .timeline .mark img{padding:3px}
+.history .timeline .mark img[src="iot-lab.png"]{padding:0}
+.timeline article>b{grid-area:1/2;font-size:14px;overflow-wrap:anywhere;color:#e1e6ec}
+.timeline article>time,.timeline small span{font-size:11px;color:#ccd3db;background:#ffffff0e;border:1px solid #ffffff26;padding:3px 9px;border-radius:20px}
+.timeline article>time{grid-area:1/3;white-space:nowrap}
+.timeline article>p,.timeline article>small,.timeline article>ol{grid-column:1/-1;min-width:0}
+@container (max-width:350px){
+ .history .timeline article,.history .timeline article:not(.current){padding-left:52px}
+ .timeline .roles{padding-left:30px}
+ .timeline .roles li:before,.timeline .roles li:not(:last-child):after{left:-15px}
+}
+.history .timeline article>p{font-size:16px;font-weight:700;margin:0}
+.history .timeline article .meta,.timeline small{font-size:13px;font-weight:400;color:#bdc6d3}
+.timeline small span{border-radius:5px}
+@container (max-width:390px){
+ .timeline article>b{grid-column:2/-1}
+ .timeline article>time{grid-area:2/2/3/-1;justify-self:start;font-size:10px;margin-top:-5px}
+ .history .timeline article>p{font-size:15px}
+}
 .history .timeline article:before{
- display:block;left:10px;top:16px;width:34px;height:34px;line-height:32px;
+ counter-increment:none;display:block;left:10px;top:16px;width:34px;height:34px;line-height:32px;
  color:#879098;background:#11171c;border:1px solid #ffffff26;font-size:13px;
  transition:background .3s,color .3s,box-shadow .3s,transform .3s;
 }
@@ -490,13 +503,6 @@ body:has(dialog[open]){overflow:hidden}
 }
 .history .timeline article>*{transition:opacity .32s ease}
 .history .timeline article:not(.current)>*{opacity:.43}
-.history .timeline .roles li:before,.history .timeline .roles li:not(:last-child):after{left:-35px}
-@media(max-width:760px){
- .history .timeline article{padding-left:52px}
- .history .work .timeline article{padding-left:94px}
- .history .timeline .mark{left:49px}
- .history .timeline .roles li:before,.history .timeline .roles li:not(:last-child):after{left:-27px}
-}
 @media(prefers-reduced-motion:reduce){
  .history .timeline article>*,.history .timeline article:before{transition:none}
 }
